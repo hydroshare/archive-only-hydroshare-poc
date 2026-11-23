@@ -1,6 +1,7 @@
-# archive-only-hydroshare-poc
+# Slim HydroShare POC
 
-Proof of concept for a slimmed down, configurable, repository-only version of HydroShare. It is read-only,
+Slim HydroShare is a proof of concept for a lightweight, configurable version of HydroShare. The POC is
+repository-only: it is read-only,
 has no authentication, and reads data already produced by the existing HydroShare application (the beta
 MongoDB Atlas index and the beta GCS buckets).
 

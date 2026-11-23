@@ -1,4 +1,4 @@
-# 6577: Bootstrap archive-only HydroShare POC repo and services
+# 6577: Bootstrap Slim HydroShare POC repo and services
 
 Issue: https://github.com/hydroshare/hydroshare/issues/6577 (M0 in the tech design). Size: M.
 Branch: `6577-project-scaffolding`.
@@ -36,7 +36,7 @@ service account, CI access to GCP.
 
 Python 3.12, managed by `uv` (root `pyproject.toml` and `uv.lock`). Package `service/hs_discover_api/`:
 
-- `config.py`: `Settings` (pydantic-settings) with `APP_NAME` (default `Archive-only HydroShare`), `PORT`
+- `config.py`: `Settings` (pydantic-settings) with `APP_NAME` (default `Slim HydroShare`), `PORT`
   (default 8080), `LOG_LEVEL`, `STATIC_DIR`. A `public_config()` function returns only the public subset
   (`{"appName": ...}`), so secrets can never leak by accident later.
 - `main.py`: FastAPI app with GET routes only.

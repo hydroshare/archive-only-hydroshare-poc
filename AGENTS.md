@@ -4,7 +4,8 @@ Guidance for coding agents working in this repository.
 
 ## Project
 
-A proof of concept (POC) of a lightweight, read-only, repository-only HydroShare. It is a standalone repo
+Slim HydroShare is a proof of concept (POC) of a lightweight HydroShare. The POC is read-only and
+repository-only, and its scope may expand later. It is a standalone repo
 that reads data already produced by the existing HydroShare Django application (beta MongoDB Atlas index and
 beta GCS buckets). It does not modify or import from the Django application.
 
