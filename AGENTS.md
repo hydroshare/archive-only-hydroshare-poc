@@ -81,7 +81,16 @@ Work happens one issue at a time, in these phases. Do not skip ahead. Wait for t
    Each group of changes includes unit tests that you write. Run the relevant checks before proposing a commit.
    Summarize the changes when a group is complete.
 6. **Commit.** The programmer reviews each change. Always ask before committing. Commit messages are short,
-   one-line and describe the change (no issue number needed). Never push.
+   one-line and describe the change (no issue number needed). Add a `Co-authored-by` trailer after a blank
+   line, so the agent is credited as a co-author:
+
+   ```text
+   Add repo scaffolding and Makefile
+
+   Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+   ```
+
+   Never push.
 7. **Next step.** Confirm the next unit of work with the programmer before starting it.
 8. **Deploy.** The programmer deploys, with your advice and instructions. Provide the commands and checks. The
    programmer pushes the PR when the issue is complete.
