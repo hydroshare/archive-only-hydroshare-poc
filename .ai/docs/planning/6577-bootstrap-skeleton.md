@@ -88,9 +88,10 @@ Atlas-compatible MongoDB container is added in M1.
 
 ### Build and push (`scripts/build-and-push.sh`)
 
-Refuses to run on a dirty working tree. Builds `linux/amd64` (Cloud Run needs it, and this Mac is arm64) with
-`docker buildx`, tags with the git SHA, pushes to Artifact Registry, and prints the image digest to pass to
-Terraform. Takes the project and region from environment variables or arguments, with no hard-coded secrets.
+Builds `linux/amd64` (Cloud Run needs it, and this Mac is arm64) with
+`docker buildx`, tags with the tag you pass (`--tag`) or, by default, the git SHA, pushes to Artifact Registry,
+and prints the image digest to pass to Terraform. Uncommitted changes are allowed, so code can be deployed
+and tested before it is committed. `--build-only` builds locally without pushing. Takes the project and region from environment variables or arguments, with no hard-coded secrets.
 
 ### Terraform (`terraform/`)
 

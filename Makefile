@@ -47,8 +47,8 @@ local-frontend: ## Run the Vite server locally (proxies /api and /config.json to
 build: ## Build the container image locally
 	docker build -f docker/Dockerfile -t slim-hs-poc:local .
 
-up: ## Start the local stack
-	docker compose up --build
+up: ## Start the local stack in the background (logs: docker compose logs -f)
+	docker compose up --build -d
 
 down: ## Stop the local stack
 	docker compose down

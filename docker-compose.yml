@@ -1,0 +1,12 @@
+name: slim-hs-poc
+
+services:
+  service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "8080:8080"
