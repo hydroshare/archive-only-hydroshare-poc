@@ -39,13 +39,25 @@ Python 3.12, managed by `uv` (root `pyproject.toml` and `uv.lock`). Package `ser
 - `config.py`: `Settings` (pydantic-settings) with `APP_NAME` (default `Slim HydroShare`), `PORT`
   (default 8080), `LOG_LEVEL`, `STATIC_DIR`. A `public_config()` function returns only the public subset
   (`{"appName": ...}`), so secrets can never leak by accident later.
-- `main.py`: FastAPI app with GET routes only.
+- `api.py`: `create_api_app(settings)` builds the FastAPI app with the endpoints only. It knows nothing about
+  the SPA or the deployment shape. GET routes only.
   - `GET /api/hello` returns `{"message": "hello", "appName": ...}`.
   - `GET /healthz` returns 200 without touching anything.
   - `GET /config.json` returns the public config.
-  - Unknown `/api/*` returns 404. Other methods return 405 (FastAPI default).
-  - Static files: `/assets` served from `STATIC_DIR`, and any other non-API GET returns `index.html`
-    (SPA fallback). If `STATIC_DIR` is missing (local service-only runs), the fallback is not registered.
+  - Other methods return 405 (FastAPI default).
+- `spa.py`: the SPA static-file handling, kept apart from the endpoints. It serves real files from the build
+  directory (assets, favicon) and returns `index.html` for any other GET path (history-mode routing, so deep
+  links and reloads work). Paths under `/api` are not frontend routes: they return 404.
+- `main.py`: two entry points, run with `uvicorn --factory`, so importing the module has no side effects.
+  - `create_app()` is the deployed service (the container uses it): the API plus the SPA handler.
+    `STATIC_DIR` is required, and startup fails if it is unset or its directory has no `index.html`.
+  - `create_api_only_app()` is the API alone, used by `make local-service` while the Vite server serves
+    the pages.
+
+No endpoint code depends on whether the SPA is present.
+
+This single service serving both the API and the SPA is the design's POC choice. The SPA handler is what a
+bucket behind a load balancer would replace later (see the tech design's "Static files for production").
 
 ### Frontend (`frontend/`)
 
@@ -152,10 +164,13 @@ Service (`tests/service/`, pytest with FastAPI `TestClient`):
 
 - Settings defaults, and `APP_NAME` override from the environment.
 - `/config.json` returns exactly the public subset (`appName`).
-- `/api/hello` shape, and `/healthz` returns 200.
-- Non-GET returns 405, unknown `/api/*` returns 404.
-- SPA fallback returns `index.html` for `/`, `/search/` and `/resource/abc` (temporary static dir), and static
-  assets are served.
+- `/api/hello` shape, and `/healthz` returns 200 (tests use the API app only).
+- Non-GET returns 405.
+- SPA, against the composed app with a temporary static dir: `index.html` for `/`, `/search/` and
+  `/resource/abc`, real files such as assets served as is, unknown `/api/*` returns 404 (not `index.html`),
+  and `..` path traversal does not escape the static dir.
+- Entry points: `create_app` requires `STATIC_DIR` and fails at startup without it or without `index.html`;
+  `create_api_only_app` does not serve the SPA even if `STATIC_DIR` is set.
 
 Frontend (`vitest`):
 
@@ -173,7 +188,8 @@ Each commit includes its own tests and passes its checks. Commit messages are on
 
 1. Add repo scaffolding: `.gitignore`, `.env.example`, `.nvmrc`, `Makefile`, pre-commit, README,
    `.github` (Dependabot), AGENTS.md layout update, and the `.ai` design and plan docs.
-2. Add FastAPI service skeleton with config endpoint (`uv` project, service, tests).
+2. Add FastAPI service skeleton with config endpoint (`uv` project, service, tests). Done.
+2b. Separate SPA serving from the API endpoints (`api.py`, `spa.py`, composition in `main.py`, tests).
 3. Add Vue SPA skeleton with three routes (frontend project, tests).
 4. Add Dockerfile, compose file and build-and-push script.
 5. Add CI workflow.

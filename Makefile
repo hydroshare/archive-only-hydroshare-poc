@@ -39,7 +39,7 @@ tf-check: ## terraform fmt -check and validate (no backend, no credentials)
 	terraform -chdir=terraform validate
 
 local-service: ## Run the service locally with reload on :8080
-	uv run uvicorn hs_discover_api.main:app --app-dir service --reload --port 8080
+	uv run uvicorn hs_discover_api.main:create_api_only_app --factory --app-dir service --reload --port 8080
 
 local-frontend: ## Run the Vite server locally (proxies /api and /config.json to :8080)
 	cd frontend && npm run dev
