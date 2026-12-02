@@ -23,6 +23,7 @@ Run `make help` to list every target.
 
 ## Guides
 
+- [Deploying to Cloud Run](docs/deploy.md)
 - [Technical design](.ai/docs/planning/project_tech_design.md)
 - [Discovery (options considered)](.ai/docs/planning/project_discovery.md)
 - [Plan for issue 6577 (bootstrap)](.ai/docs/planning/6577-bootstrap-skeleton.md)

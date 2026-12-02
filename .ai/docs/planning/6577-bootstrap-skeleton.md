@@ -14,7 +14,7 @@ A deployable skeleton, as in the issue's acceptance criteria:
 - Deployed with Terraform to the `repository-only-hydroshare` GCP project, private, reached with
   `gcloud run services proxy`.
 
-Not in scope: Atlas, search, GCS access, branding beyond `APP_NAME`, Vuetify (M2), `/readyz` (M1), deploy
+Not in scope: Atlas, search, GCS access, branding beyond `APP_NAME`, Vuetify (M2), `/ready` (M1), deploy
 service account, CI access to GCP.
 
 ## Decisions (agreed in research)
@@ -42,7 +42,8 @@ Python 3.12, managed by `uv` (root `pyproject.toml` and `uv.lock`). Package `ser
 - `api.py`: `create_api_app(settings)` builds the FastAPI app with the endpoints only. It knows nothing about
   the SPA or the deployment shape. GET routes only.
   - `GET /api/hello` returns `{"message": "hello", "appName": ...}`.
-  - `GET /healthz` returns 200 without touching anything.
+  - `GET /health` returns 200 without touching anything. (Cloud Run reserves some paths ending in `z`, so
+    the health paths do not end in `z`.)
   - `GET /config.json` returns the public config.
   - Other methods return 405 (FastAPI default).
 - `spa.py`: the SPA static-file handling, kept apart from the endpoints. It serves real files from the build
@@ -77,7 +78,7 @@ Vue 3 + Vite + TypeScript, built to `frontend/dist`.
 
 1. `node:24-slim`: `npm ci` and `npm run build`.
 2. `python:3.12-slim`: install the service with `uv` (locked, no dev dependencies), copy `frontend/dist` to
-   `/app/static`, run as a non-root user, `HEALTHCHECK` on `/healthz`, `CMD` runs `uvicorn` on `$PORT`.
+   `/app/static`, run as a non-root user, `HEALTHCHECK` on `/health`, `CMD` runs `uvicorn` on `$PORT`.
 
 `.dockerignore` excludes `.git`, `node_modules`, `.env`, `terraform/`, caches. Base images are pinned to
 minor-version tags now. Pinning base images by digest (the design's practice) is deferred (see the proposed
@@ -99,15 +100,15 @@ Flat files by concern: `versions.tf` (pinned Terraform and google provider, `bac
 `apis.tf`, `artifact_registry.tf`, `service_accounts.tf`, `cloud_run.tf`, `iam.tf`, `outputs.tf`.
 
 - Remote state: GCS bucket `repository-only-hydroshare-tfstate`, versioned, created once by hand (commands in
-  `docs/deploy.md`). Backend is configured with `-backend-config` using `terraform/backend-beta.hcl` (bucket and
-  prefix, not secret, committed).
-- `terraform/beta.tfvars` (committed, no secrets): `project_id`, `region`, `app_name`,
+  `docs/deploy.md`). The backend block in `versions.tf` names the bucket and the prefix
+  (`slim-hs-poc/beta`), so there is one Terraform directory per environment and no `-backend-config` flag.
+- `terraform/terraform.tfvars` (committed, no secrets, loaded automatically): `project_id`, `region`, `app_name`,
   `invoker_members = ["user:cporter-borden@cuahsi.org"]`, `public_access = false`, `image` (digest), instance
   limits (min 0, max 2).
 - APIs enabled: `run`, `artifactregistry`, `iam`, `cloudresourcemanager`.
 - Artifact Registry Docker repo `slim-hs-poc`.
 - Runtime service account for Cloud Run with no roles in M0.
-- Cloud Run v2 service: env `APP_NAME` from the variable, port 8080, startup and liveness probe on `/healthz`,
+- Cloud Run v2 service: env `APP_NAME` from the variable, port 8080, startup and liveness probe on `/health`,
   max instances limited, ingress all.
 - IAM: `roles/run.invoker` for each of `invoker_members`, and `allUsers` only if `public_access = true`.
 - First apply uses the placeholder image `us-docker.pkg.dev/cloudrun/container/hello` so the Artifact
@@ -165,7 +166,7 @@ Service (`tests/service/`, pytest with FastAPI `TestClient`):
 
 - Settings defaults, and `APP_NAME` override from the environment.
 - `/config.json` returns exactly the public subset (`appName`).
-- `/api/hello` shape, and `/healthz` returns 200 (tests use the API app only).
+- `/api/hello` shape, and `/health` returns 200 (tests use the API app only).
 - Non-GET returns 405.
 - SPA, against the composed app with a temporary static dir: `index.html` for `/`, `/search/` and
   `/resource/abc`, real files such as assets served as is, unknown `/api/*` returns 404 (not `index.html`),
@@ -180,7 +181,7 @@ Frontend (`vitest`):
 - Each view renders the app name, and Resource renders the `resourceId`.
 
 Manual checklist (in `docs/deploy.md`): `make up`, page loads at `localhost:8080` and shows `APP_NAME`.
-After deploy: `/healthz`, `/config.json` and the SPA through the proxy, an anonymous request gets 403, and
+After deploy: `/health`, `/config.json` and the SPA through the proxy, an anonymous request gets 403, and
 changing `app_name` in tfvars and re-applying changes the page.
 
 ## Commits
@@ -202,12 +203,12 @@ Detailed commands go in `docs/deploy.md`. In order:
 
 1. `gcloud auth login` and `gcloud auth application-default login`. Set the project.
 2. Create the versioned state bucket (once).
-3. `terraform init -backend-config=backend-beta.hcl`, then `terraform plan -var-file=beta.tfvars` and review
+3. `terraform init`, then `terraform plan` and review
    it with me, then `terraform apply` with the placeholder image (creates APIs, Artifact Registry and the
    service).
-4. `scripts/build-and-push.sh`, which prints the digest. Put it in `beta.tfvars` (or pass `-var`), then plan and
+4. `scripts/build-and-push.sh`, which prints the digest. Put it in `terraform.tfvars` (or pass `-var`), then plan and
    apply again.
-5. `gcloud run services proxy slim-hs-poc --region us-central1`, then check `/healthz`, `/config.json` and the pages.
+5. `gcloud run services proxy slim-hs-poc --region us-central1`, then check `/health`, `/config.json` and the pages.
 6. Change `app_name`, apply again, and confirm the page changes.
 
 ## Proposed entries for "Changes and diversions from the design"

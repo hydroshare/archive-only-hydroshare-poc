@@ -712,4 +712,12 @@ entry gives the date, the issue, what changed and why.
   Docker image.
 - 2026-11-23, #6577: base images are pinned by tag, not digest, for now. Dependabot keeps the tags current.
   Our own image is still deployed by digest.
+- 2026-12-02, #6577: Terraform uses one directory per environment, with `terraform.tfvars` (loaded
+  automatically) and the state bucket and prefix named in the backend block, instead of committed
+  `<env>.tfvars` files and a `-backend-config` file. A second environment later means moving the shared
+  resources into a module and adding an `envs/<name>/` directory for each.
+- 2026-12-02, #6577: the health endpoints are `/health` and (in M1) `/ready`, not `/healthz` and `/readyz`.
+  Cloud Run reserves some URL paths ending in `z`, so requests to them from outside the instance (the
+  proxy, uptime checks, the post-deploy check) never reach the container. The behavior described for each
+  endpoint is unchanged.
 

@@ -41,3 +41,11 @@ jobs:
       - run: make test-frontend
       - run: npm run build
         working-directory: frontend
+
+  terraform:
+    name: Terraform (fmt, validate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - run: make tf-check

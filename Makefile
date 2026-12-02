@@ -1,5 +1,5 @@
 .PHONY: help setup test test-service test-frontend lint lint-service lint-frontend fmt tf-check \
-	local-service local-frontend build up down
+	local-service local-frontend build up down proxy-app
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
@@ -52,3 +52,6 @@ up: ## Start the local stack in the background (logs: docker compose logs -f)
 
 down: ## Stop the local stack
 	docker compose down
+
+proxy-app: ## Proxy the deployed (private) Cloud Run service to http://localhost:8081
+	gcloud run services proxy slim-hs-poc --project repository-only-hydroshare --region us-central1 --port 8081
