@@ -8,8 +8,8 @@ from hs_discover_api.config import Settings
 def create_api_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="Slim HydroShare", docs_url=None, redoc_url=None, openapi_url=None)
 
-    @app.get("/healthz")
-    def healthz() -> dict[str, str]:
+    @app.get("/health")
+    def health() -> dict[str, str]:
         return {"status": "ok"}
 
     @app.get("/config.json")

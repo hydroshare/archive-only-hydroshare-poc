@@ -9,8 +9,8 @@ def make_client() -> TestClient:
     return TestClient(create_api_app(Settings(app_name="Test App")))
 
 
-def test_healthz() -> None:
-    response = make_client().get("/healthz")
+def test_health() -> None:
+    response = make_client().get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 

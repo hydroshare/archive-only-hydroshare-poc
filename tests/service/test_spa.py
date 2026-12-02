@@ -43,7 +43,7 @@ def test_unknown_api_paths_are_404_not_index_html(static_dir: Path) -> None:
 def test_api_routes_take_priority_over_the_fallback(static_dir: Path) -> None:
     client = make_client(static_dir)
     assert client.get("/api/hello").json() == {"message": "hello", "appName": "Test App"}
-    assert client.get("/healthz").json() == {"status": "ok"}
+    assert client.get("/health").json() == {"status": "ok"}
     assert client.get("/config.json").json() == {"appName": "Test App"}
 
 

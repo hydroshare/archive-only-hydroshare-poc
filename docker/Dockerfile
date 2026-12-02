@@ -33,7 +33,7 @@ ENV PATH="/app/.venv/bin:$PATH" \
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
-    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen('http://localhost:%s/healthz' % os.environ['PORT'], timeout=3)"]
+    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen('http://localhost:%s/health' % os.environ['PORT'], timeout=3)"]
 
 # Cloud Run sets PORT. The shell form is needed to expand it.
 CMD ["sh", "-c", "exec uvicorn hs_discover_api.main:create_app --factory --host 0.0.0.0 --port ${PORT}"]
