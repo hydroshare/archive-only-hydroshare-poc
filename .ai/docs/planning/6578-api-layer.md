@@ -23,7 +23,7 @@ search payload projection, and any write or auth path.
 |---|---|
 | Paths | `/api/search`, `/api/typeahead` (as in the tech design, not the issue's `/search`). |
 | Health | `/health` stays. Add `/ready`, which pings Atlas. Remove `/api/hello`. |
-| Source | `hs_rest_api/discovery_atlas.py`, Django repo commit `203d5d23b` (branch `6592-file-previews`). Recorded in a header comment and the README. |
+| Source | `hs_rest_api/discovery_atlas.py`, Django repo `develop` at commit `4529dc3c4`. Recorded in a header comment and the README. |
 | Validation errors | `400 {"detail": "<message>"}`, as Django returns, not FastAPI's 422. Needed so error responses match. |
 | OpenAPI | FastAPI's generated spec, served at `/api/openapi.json` and `/api/docs`. GET routes only. |
 | `DOCS_ENABLED` | Setting (default `true`) that turns the OpenAPI spec and docs page on or off, so a deployment can hide them without a code change. |

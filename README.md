@@ -30,5 +30,8 @@ Run `make help` to list every target.
 
 ## Provenance of copied code
 
-No code has been copied from the HydroShare Django repository yet. Each copy is recorded here with the source
-repository and commit, and in a header comment in the copied file.
+Each copy is recorded here with the source repository and commit, and in a header comment in the copied file.
+
+| File | Source (in https://github.com/hydroshare/hydroshare) | Commit |
+|---|---|---|
+| `service/hs_discover_api/search_query.py` | `hs_rest_api/discovery_atlas.py` (query builder, search and typeahead pipelines) | `4529dc3c4` (develop) |
