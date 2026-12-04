@@ -13,6 +13,11 @@ This repo is a POC of a streamlined version of the HydroShare data repository ap
 production codebase is at `/Users/callie/src/hydroshare`. Consult it when needed (for example for existing
 behavior, the Discover SPA, search query logic and data formats). Treat it as read-only reference.
 
+The infrastructure code for the existing deployment is at
+`/Users/callie/src/platform-recipes/hydroshare/infrastructure/cloud-native` (for example the buckets, CORS,
+IAM and Cloud Run setup). You may read both locations, including with read-only terminal commands such as
+`grep`, `git log` and `git show`, without asking first. Never modify them.
+
 POC definition: configurable branding, search, a resource landing page, an app home page, no downloads, no
 edits, no authentication, under $300 per month excluding storage.
 

@@ -720,4 +720,8 @@ entry gives the date, the issue, what changed and why.
   Cloud Run reserves some URL paths ending in `z`, so requests to them from outside the instance (the
   proxy, uptime checks, the post-deploy check) never reach the container. The behavior described for each
   endpoint is unchanged.
+- 2026-12-04, #6578: Cloud Run reaches the shared Atlas cluster over the public internet. The cluster's IP
+  access list already allows `0.0.0.0/0`, so no allowlist change is made. Access relies on TLS and a read-only
+  user limited to the beta `discovery` collection. Follow-up: a static egress IP, or Private Service Connect
+  (needs an M10 or higher tier), if the list is restricted.
 
