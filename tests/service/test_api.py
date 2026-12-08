@@ -1,39 +1,188 @@
+from datetime import datetime
+
 import pytest
+from bson import ObjectId
+from conftest import MockDiscovery
 from fastapi.testclient import TestClient
 
 from hs_discover_api.api import create_api_app
 from hs_discover_api.config import Settings
 
 
-def make_client() -> TestClient:
-    return TestClient(create_api_app(Settings(app_name="Test App")))
+@pytest.fixture
+def client(discovery: MockDiscovery) -> TestClient:
+    return TestClient(create_api_app(Settings(app_name="Test App"), discovery))
 
 
-def test_health() -> None:
-    response = make_client().get("/health")
+def test_health(client: TestClient, discovery: MockDiscovery) -> None:
+    response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+    assert discovery.pipelines == []
 
 
-def test_config_json_contains_only_public_config() -> None:
-    response = make_client().get("/config.json")
+def test_config_json_contains_only_public_config(client: TestClient) -> None:
+    response = client.get("/config.json")
     assert response.status_code == 200
     assert response.json() == {"appName": "Test App"}
 
 
-def test_hello() -> None:
-    response = make_client().get("/api/hello")
+def test_search_returns_the_results(client: TestClient, discovery: MockDiscovery) -> None:
+    oid = ObjectId()
+    discovery.result = [
+        {
+            "_id": oid,
+            "name": "Streamflow",
+            "score": 12.5,
+            "dateModified": datetime(2024, 5, 6, 7, 8, 9, 123000),
+            "document": [{"_id": oid, "keywords": ["water"]}],
+        }
+    ]
+    response = client.get("/api/search", params={"term": "water"})
     assert response.status_code == 200
-    assert response.json() == {"message": "hello", "appName": "Test App"}
+    assert response.json() == [
+        {
+            "_id": str(oid),
+            "name": "Streamflow",
+            "score": 12.5,
+            "dateModified": "2024-05-06T07:08:09.123",
+            "document": [{"_id": str(oid), "keywords": ["water"]}],
+        }
+    ]
+
+
+def test_search_without_results_is_an_empty_list(client: TestClient) -> None:
+    response = client.get("/api/search")
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_search_builds_the_pipeline_from_the_parameters(
+    client: TestClient, discovery: MockDiscovery
+) -> None:
+    client.get(
+        "/api/search",
+        params={
+            "term": " water level ",
+            "sortBy": "name",
+            "order": "asc",
+            "publishedStart": "2000",
+            "pageNumber": "3",
+            "pageSize": "10",
+        },
+    )
+    (pipeline,) = discovery.pipelines
+    search = pipeline[0]["$search"]
+    assert search["sort"] == {"name": 1}
+    assert {"range": {"path": "datePublished", "gte": datetime(2000, 1, 1)}} in search["compound"][
+        "filter"
+    ]
+    assert search["compound"]["must"][0]["compound"]["should"][0]["autocomplete"]["query"] == (
+        "water level"
+    )
+    assert pipeline[-3:-1] == [{"$skip": 20}, {"$limit": 10}]
+
+
+def test_search_repeated_parameters_are_lists(client: TestClient, discovery: MockDiscovery) -> None:
+    client.get(
+        "/api/search?contentType=A&contentType=B&creativeWorkStatus=Published&creativeWorkStatus=Public"
+    )
+    must = discovery.pipelines[0][0]["$search"]["compound"]["must"]
+    # Each content type is matched on two fields, so it gets two clauses
+    content_types = [(c["term"]["path"], c["term"]["query"]) for c in must[0]["compound"]["should"]]
+    assert content_types == [
+        ("additionalType", "A"),
+        ("content_types", "A"),
+        ("additionalType", "B"),
+        ("content_types", "B"),
+    ]
+    # Each status is matched on two fields, inside one compound clause per status
+    statuses = [
+        [(t["term"]["path"], t["term"]["query"]) for t in c["compound"]["should"]]
+        for c in must[1]["compound"]["should"]
+    ]
+    assert statuses == [
+        [("creativeWorkStatus", "Published"), ("creativeWorkStatus.name", "Published")],
+        [("creativeWorkStatus", "Public"), ("creativeWorkStatus.name", "Public")],
+    ]
+
+
+def test_search_pagination_token_replaces_skip(
+    client: TestClient, discovery: MockDiscovery
+) -> None:
+    client.get("/api/search", params={"paginationToken": "abc", "pageNumber": "4"})
+    pipeline = discovery.pipelines[0]
+    assert pipeline[0]["$search"]["searchAfter"] == "abc"
+    assert not any("$skip" in stage for stage in pipeline)
+
+
+@pytest.mark.parametrize(
+    ("params", "message"),
+    [
+        ({"publishedStart": "0"}, "publishedStart is not a valid year"),
+        ({"dateCreatedEnd": "10000"}, "dateCreatedEnd is not a valid year"),
+        (
+            {"dataCoverageStart": "2010", "dataCoverageEnd": "2000"},
+            "dataCoverageEnd must be greater or equal to dataCoverageStart",
+        ),
+        ({"pageNumber": "0"}, "pageNumber must be greater than 0"),
+        ({"pageSize": "-1"}, "pageSize must be greater than 0"),
+        ({"pageNumber": "abc"}, "pageNumber"),
+        ({"publishedStart": "abc"}, "publishedStart"),
+        ({"publishedStart": ""}, "publishedStart"),
+    ],
+)
+def test_search_invalid_parameters_are_400_with_detail(
+    client: TestClient, discovery: MockDiscovery, params: dict[str, str], message: str
+) -> None:
+    response = client.get("/api/search", params=params)
+    assert response.status_code == 400
+    body = response.json()
+    assert list(body) == ["detail"]
+    assert message in body["detail"]
+    assert discovery.pipelines == []
+
+
+def test_typeahead_returns_the_results(client: TestClient, discovery: MockDiscovery) -> None:
+    discovery.result = [{"name": "Streamflow", "highlights": [], "document": []}]
+    response = client.get("/api/typeahead", params={"term": "stream"})
+    assert response.status_code == 200
+    assert response.json() == [{"name": "Streamflow", "highlights": [], "document": []}]
+
+
+def test_typeahead_defaults_and_strips_parameters(
+    client: TestClient, discovery: MockDiscovery
+) -> None:
+    client.get("/api/typeahead", params={"term": "  stream  "})
+    search = discovery.pipelines[0][0]["$search"]
+    paths = [c["autocomplete"]["path"] for c in search["compound"]["should"]]
+    assert paths == ["name", "description", "keywords", "creator.name"]
+    assert {c["autocomplete"]["query"] for c in search["compound"]["should"]} == {"stream"}
+
+
+@pytest.mark.parametrize(
+    ("field", "paths"),
+    [
+        ("creator", ["creator.name", "contributor.name"]),
+        ("subject", ["keywords"]),
+        ("funder", ["funding.funder.name"]),
+        (" funder ", ["funding.funder.name"]),
+    ],
+)
+def test_typeahead_field(
+    client: TestClient, discovery: MockDiscovery, field: str, paths: list[str]
+) -> None:
+    client.get("/api/typeahead", params={"term": "x", "field": field})
+    search = discovery.pipelines[0][0]["$search"]
+    assert [c["autocomplete"]["path"] for c in search["compound"]["should"]] == paths
 
 
 @pytest.mark.parametrize("method", ["post", "put", "patch", "delete"])
-def test_non_get_methods_are_rejected(method: str) -> None:
-    response = getattr(make_client(), method)("/api/hello")
-    assert response.status_code == 405
+@pytest.mark.parametrize("path", ["/api/search", "/api/typeahead"])
+def test_non_get_methods_are_rejected(client: TestClient, method: str, path: str) -> None:
+    assert getattr(client, method)(path).status_code == 405
 
 
-def test_unknown_path_is_404() -> None:
-    client = make_client()
+def test_unknown_path_is_404(client: TestClient) -> None:
     assert client.get("/api/nope").status_code == 404
     assert client.get("/search/").status_code == 404

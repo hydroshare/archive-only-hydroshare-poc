@@ -1,8 +1,26 @@
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from hs_discover_api.config import Settings
+
+
+class MockDiscovery:
+    """Stands in for the discovery collection. Records each pipeline and returns canned results."""
+
+    def __init__(self) -> None:
+        self.pipelines: list[list[dict[str, Any]]] = []
+        self.result: list[dict[str, Any]] = []
+
+    def aggregate(self, pipeline: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        self.pipelines.append(pipeline)
+        return self.result
+
+
+@pytest.fixture
+def discovery() -> MockDiscovery:
+    return MockDiscovery()
 
 
 @pytest.fixture(autouse=True)

@@ -515,12 +515,21 @@ def _lookup_stage(tuning: SearchTuning) -> dict[str, Any]:
     }
 
 
-def convert_objectid(obj: Any) -> Any:
-    """Convert ObjectId values to strings, recursively, so the result can be sent as JSON."""
+def to_json_safe(obj: Any) -> Any:
+    """Convert a MongoDB result, recursively, to values that can be sent as JSON.
+
+    ObjectId values become strings. Datetimes are formatted the way Django's JSON encoder does it
+    (milliseconds, and Z for UTC), so the response text matches the Django endpoint.
+    """
     if isinstance(obj, list):
-        return [convert_objectid(item) for item in obj]
+        return [to_json_safe(item) for item in obj]
     if isinstance(obj, dict):
-        return {k: convert_objectid(v) for k, v in obj.items()}
+        return {k: to_json_safe(v) for k, v in obj.items()}
     if isinstance(obj, ObjectId):
         return str(obj)
+    if isinstance(obj, datetime):
+        text = obj.isoformat()
+        if obj.microsecond:
+            text = text[:23] + text[26:]
+        return text.removesuffix("+00:00") + "Z" if text.endswith("+00:00") else text
     return obj

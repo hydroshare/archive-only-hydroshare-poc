@@ -28,7 +28,7 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-mypy_path = "service"
+mypy_path = "service:tests/service"
 explicit_package_bases = true
 
 [dependency-groups]

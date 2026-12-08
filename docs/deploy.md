@@ -95,7 +95,7 @@ To call the API, in a second terminal:
 ```sh
 curl localhost:8081/health         # {"status":"ok"}
 curl localhost:8081/config.json    # {"appName":"Slim HydroShare"}
-curl localhost:8081/api/hello
+curl "localhost:8081/api/search?term=water"
 ```
 
 An anonymous request must be rejected while `public_access` is `false`:

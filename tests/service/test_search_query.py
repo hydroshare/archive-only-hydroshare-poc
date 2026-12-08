@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -11,7 +11,7 @@ from hs_discover_api.search_query import (
     SearchTuning,
     build_search_pipeline,
     build_typeahead_pipeline,
-    convert_objectid,
+    to_json_safe,
 )
 
 TUNING = SearchTuning.from_settings(Settings())
@@ -425,11 +425,24 @@ def test_typeahead_field_selects_paths(field: str, paths: list[str]) -> None:
     assert search["highlight"] == {"path": paths}
 
 
-def test_convert_objectid() -> None:
+def test_to_json_safe_converts_object_ids() -> None:
     oid = ObjectId()
-    result = convert_objectid(
+    result = to_json_safe(
         [{"_id": oid, "document": [{"_id": oid, "name": "x", "n": 1}], "when": None}]
     )
     assert result == [
         {"_id": str(oid), "document": [{"_id": str(oid), "name": "x", "n": 1}], "when": None}
     ]
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (datetime(2023, 1, 2, 3, 4, 5), "2023-01-02T03:04:05"),
+        (datetime(2023, 1, 2, 3, 4, 5, 123000), "2023-01-02T03:04:05.123"),
+        (datetime(2023, 1, 2, 3, 4, 5, tzinfo=UTC), "2023-01-02T03:04:05Z"),
+        (datetime(2023, 1, 2, 3, 4, 5, 123000, tzinfo=UTC), "2023-01-02T03:04:05.123Z"),
+    ],
+)
+def test_to_json_safe_formats_datetimes_like_django(value: datetime, expected: str) -> None:
+    assert to_json_safe({"dateModified": [value]}) == {"dateModified": [expected]}
