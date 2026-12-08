@@ -1,0 +1,87 @@
+{
+  "@context": "https://hydroshare.org/schema",
+  "@type": "ScientificDataset",
+  "additionalType": null,
+  "name": "Snowpack and water supply forecasts",
+  "description": "Snow water equivalent measurements and seasonal water supply forecasts for mountain watersheds, with the scripts used to produce the forecasts.",
+  "url": "http://www.hydroshare.org/resource/c3d4e5f60718293a4b5c6d7e8f90a1b2",
+  "identifier": ["http://www.hydroshare.org/resource/c3d4e5f60718293a4b5c6d7e8f90a1b2"],
+  "creator": [
+    {
+      "@type": "Person",
+      "email": "alex.smith@example.com",
+      "identifier": null,
+      "affiliation": null,
+      "name": "Smith, Alex"
+    }
+  ],
+  "keywords": ["snowpack", "water supply", "forecast", "SNOTEL"],
+  "license": {
+    "@type": "CreativeWork",
+    "name": "This resource is shared under the Creative Commons Attribution CC BY.",
+    "description": null,
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "associatedMedia": null
+  },
+  "provider": {
+    "@type": "Organization",
+    "name": "HydroShare",
+    "url": "https://www.hydroshare.org/",
+    "address": null
+  },
+  "contributor": [],
+  "publisher": null,
+  "subjectOf": [],
+  "version": null,
+  "inLanguage": "eng",
+  "creativeWorkStatus": {
+    "@type": "DefinedTerm",
+    "name": "Discoverable",
+    "description": "The resource is discoverable: its metadata can be found, but its content is private"
+  },
+  "funding": [
+    {
+      "@type": "Grant",
+      "description": null,
+      "identifier": null,
+      "funder": {
+        "@type": "Organization",
+        "url": "https://www.nasa.gov/",
+        "address": null,
+        "name": "National Aeronautics and Space Administration"
+      },
+      "name": "Mountain hydrology"
+    }
+  ],
+  "temporalCoverage": null,
+  "spatialCoverage": null,
+  "hasPart": [],
+  "isPartOf": [],
+  "relation": [],
+  "additionalProperty": null,
+  "associatedMedia": [],
+  "citation": [],
+  "sharing_status": null,
+  "viewCount": 42,
+  "additional_metadata": {},
+  "content_types": ["GeoRasterLogicalFile", "CompositeResource"],
+  "resource_id": "c3d4e5f60718293a4b5c6d7e8f90a1b2",
+  "doi": "",
+  "dateCreated": "2024-01-10T00:00:00.000",
+  "dateModified": "2024-11-02T16:45:10.750",
+  "datePublished": null,
+  "status": {
+    "public": false,
+    "discoverable": true,
+    "published": false,
+    "shareable": true
+  },
+  "_s3_filepath": "c3d4e5f60718293a4b5c6d7e8f90a1b2/.hsjsonld/dataset_metadata.json",
+  "first_creator": {
+    "@type": "Person",
+    "email": "alex.smith@example.com",
+    "identifier": null,
+    "affiliation": null,
+    "name": "Smith, Alex"
+  }
+}

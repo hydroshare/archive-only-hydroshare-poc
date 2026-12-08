@@ -93,8 +93,8 @@ anything from Django.
   the Django repo (same commit, provenance in a header and the README). Like that repo, the compose file
   mounts the directory into the container and the index is created with `mongosh` and `createIndex.js` (a
   `make` target wraps the command).
-- `scripts/seed-local-atlas.py`: loads a small fixture of JSON-LD documents
-  (`tests/fixtures/discovery/*.json`, written to match the documents `collect_file_to_catalog` produces, with
+- `scripts/seed-local-atlas.py`: loads a small set of JSON-LD seed documents
+  (`docker/atlas-local/seed/*.json`, written to match the documents `collect_file_to_catalog` produces, with
   dates parsed). It is for local development and manual tests. The unit tests do not use it.
 - `make up` starts the stack. `.env.example` gets the new variables (local connection string, no secrets).
 
@@ -177,7 +177,7 @@ and `plan` for the Terraform one) before proposing it. Always ask before committ
 2. Port the query builder and its tests.
 3. Add the Mongo client, `/api/search` and `/api/typeahead`, and their tests. Remove `/api/hello`.
 4. Add `/ready` and the OpenAPI docs.
-5. Add the local Atlas container, index definition, fixtures and seed script.
+5. Add the local Atlas container, index definition, seed data and seed script.
 6. Add the comparison script, manual checklist and docs.
 7. Terraform: secret, API, and Cloud Run environment. Show the `terraform plan`.
 

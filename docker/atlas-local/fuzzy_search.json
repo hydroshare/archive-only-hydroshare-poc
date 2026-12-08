@@ -1,0 +1,176 @@
+{
+  "mappings": {
+    "dynamic": true,
+    "fields": {
+      "additionalType": {
+        "type": "string"
+      },
+      "content_types": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "autocomplete"
+        }
+      ],
+      "contributor": {
+        "fields": {
+          "name": [
+            {
+              "type": "string"
+            },
+            {
+              "foldDiacritics": true,
+              "maxGrams": 15,
+              "minGrams": 2,
+              "tokenization": "edgeGram",
+              "type": "autocomplete"
+            }
+          ]
+        },
+        "type": "document"
+      },
+      "creativeWorkStatus": {
+        "fields": {
+          "name": [
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "type": "document"
+      },
+      "creator": {
+        "fields": {
+          "name": [
+            {
+              "type": "string"
+            },
+            {
+              "foldDiacritics": true,
+              "maxGrams": 15,
+              "minGrams": 2,
+              "tokenization": "edgeGram",
+              "type": "autocomplete"
+            },
+            {
+              "normalizer": "lowercase",
+              "type": "token"
+            }
+          ]
+        },
+        "type": "document"
+      },
+      "dateCreated": {
+        "type": "date"
+      },
+      "dateModified": {
+        "type": "date"
+      },
+      "datePublished": {
+        "type": "date"
+      },
+      "viewCount": {
+        "type": "number"
+      },
+      "description": [
+        {
+          "type": "string"
+        },
+        {
+          "maxGrams": 15,
+          "minGrams": 3,
+          "tokenization": "edgeGram",
+          "type": "autocomplete"
+        }
+      ],
+      "first_creator": {
+        "fields": {
+          "name": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "autocomplete"
+            },
+            {
+              "normalizer": "lowercase",
+              "type": "token"
+            }
+          ]
+        },
+        "type": "document"
+      },
+      "funding": {
+        "fields": {
+          "funder": {
+            "fields": {
+              "name": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "autocomplete"
+                }
+              ]
+            },
+            "type": "document"
+          },
+          "name": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "autocomplete"
+            }
+          ]
+        },
+        "type": "document"
+      },
+      "keywords": [
+        {
+          "maxGrams": 10,
+          "minGrams": 2,
+          "tokenization": "edgeGram",
+          "type": "autocomplete"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "name": [
+        {
+          "type": "autocomplete"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "normalizer": "lowercase",
+          "type": "token"
+        }
+      ],
+      "temporalCoverage": {
+        "fields": {
+          "endDate": {
+            "type": "date"
+          },
+          "startDate": {
+            "type": "date"
+          }
+        },
+        "type": "document"
+      }
+    }
+  },
+  "storedSource": {
+    "include": [
+      "name",
+      "description",
+      "creator.name",
+      "contributor.name",
+      "keywords",
+      "funding.funder.name"
+    ]
+  }
+}

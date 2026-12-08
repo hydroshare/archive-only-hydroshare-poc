@@ -15,7 +15,9 @@ cp .env.example .env     # local configuration, never commit it
 make setup               # install Python and frontend dependencies
 make test                # unit tests
 make lint                # static checks
-make up                  # local stack at http://localhost:8080
+make local-atlas         # local Atlas container with the search index and sample documents (port 27018)
+make local-dev           # local Atlas, then the API (:8080) and the Vite frontend together, with reload
+make up                  # or: the whole stack in containers at http://localhost:8080
 pre-commit install       # optional: run checks before each commit
 ```
 
@@ -35,3 +37,5 @@ Each copy is recorded here with the source repository and commit, and in a heade
 | File | Source (in https://github.com/hydroshare/hydroshare) | Commit |
 |---|---|---|
 | `service/hs_discover_api/search_query.py` | `hs_rest_api/discovery_atlas.py` (query builder, search and typeahead pipelines) | `4529dc3c4` (develop) |
+| `docker/atlas-local/fuzzy_search.json` | `hs_discover/search_indexes/fuzzy_search.json` (copied unchanged) | `4529dc3c4` (develop) |
+| `docker/atlas-local/createIndex.js` | `hs_discover/search_indexes/createIndex.js` (adapted: paths, names, and it can be run again) | `4529dc3c4` (develop) |

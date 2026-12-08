@@ -53,7 +53,7 @@ pyproject.toml       Python project and tool config (uv, ruff, mypy, pytest)
 docs/                guides, for example deploy.md
 .env.example         every configuration variable, no secrets
 docker-compose.yml   local stack
-docker/              Dockerfile(s)
+docker/              Dockerfile(s), and the local Atlas index definition and seed data (docker/atlas-local)
 service/             FastAPI service (search, typeahead, /config.json, static files)
 frontend/            Vue SPA (extracted from the Django repo with history)
 terraform/           Cloud Run, IAM, secrets, Artifact Registry
