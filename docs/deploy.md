@@ -87,11 +87,13 @@ The Atlas cluster already accepts connections from any address (`0.0.0.0/0` in i
 change is needed. If that list is ever restricted, add this service's egress address (see the tech design,
 "Changes and diversions").
 
-1. Create a read-only user in Atlas. The cluster is shared with production, so limit it to what the service reads.
-   In the Atlas project, go to Database Access, Add New Database User, with password authentication, a name like
-   `slim-hs-poc-readonly`, and under Specific Privileges the built-in role `read` on database `hydrosharebeta`,
-   collection `discovery`. Remove any default role such as `readWriteAnyDatabase`. The role needs `read` only:
-   search and the lookup that returns the full document both need only `find` on that collection.
+1. Create a read-only user in Atlas. In the Atlas project, go to Database Access, Add New Database User, with
+   password authentication, a name like `slim-hs-poc-readonly`, and the built-in role `Only read any database`
+   (`readAnyDatabase`). The service only reads, so it needs no write role. Remove any default write role such as
+   `readWriteAnyDatabase`. The service queries only the database in `atlas_db_name`, but the user can read the
+   cluster's other databases too (the cluster is shared with production), so keep its password in Secret Manager
+   only. To restrict the user to one collection, use a custom role with the `find` action on that collection
+   (search and the lookup that returns the full document both need only `find`).
 
 2. Create the secret (and enable the Secret Manager API). Cloud Run needs a secret version to exist before it can
    start a revision that uses the secret, so this one resource is applied first.
@@ -145,6 +147,22 @@ curl "localhost:8081/api/search?term=water"
 ```
 
 The API documentation is at `http://localhost:8081/api/docs`.
+
+## Compare with the Django endpoint
+
+With the proxy running, compare the deployed service with the Django discovery endpoint. Both read the same Atlas
+database (the service reads `atlas_db_name`, so compare with the Django environment that uses that database;
+beta by default).
+
+```sh
+make compare                                   # about 50 requests, every one must match
+make compare ARGS="--only sort"                # only the cases whose name contains "sort"
+make compare ARGS="--django-url https://other.example.org/hsapi/discovery-atlas"
+```
+
+It reports the status, the results, their order and every field for each request, and exits with an error if any
+differ. Data can change between the two calls, so run it again before treating a difference as a bug. The full
+post-deploy checklist is in [tests/manual-checklist.md](../tests/manual-checklist.md).
 
 An anonymous request must be rejected while `public_access` is `false`:
 

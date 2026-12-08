@@ -1,6 +1,6 @@
 .PHONY: help setup test test-service test-frontend lint lint-service lint-frontend fmt tf-check \
-	local-dev local-service local-frontend local-atlas local-atlas-index local-atlas-seed build up \
-	down proxy-app
+	local-dev local-service local-frontend local-atlas local-atlas-index local-atlas-seed compare \
+	build up down proxy-app
 
 # The local Atlas container (docker-compose.yml). local-dev points the service at it whatever .env says.
 LOCAL_ATLAS_URL = mongodb://user:pass@localhost:27018/?directConnection=true
@@ -75,3 +75,6 @@ down: ## Stop the local stack
 
 proxy-app: ## Proxy the deployed (private) Cloud Run service to http://localhost:8081
 	gcloud run services proxy slim-hs-poc --project repository-only-hydroshare --region us-central1 --port 8081
+
+compare: ## Compare the service (via make proxy-app) with the Django endpoint, e.g. make compare ARGS="--only sort"
+	uv run python scripts/compare-with-django.py $(ARGS)

@@ -26,6 +26,7 @@ Run `make help` to list every target.
 ## Guides
 
 - [Deploying to Cloud Run](docs/deploy.md)
+- [Manual test checklist](tests/manual-checklist.md)
 - [Technical design](.ai/docs/planning/project_tech_design.md)
 - [Discovery (options considered)](.ai/docs/planning/project_discovery.md)
 - [Agent guidance](AGENTS.md)
