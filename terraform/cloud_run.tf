@@ -32,6 +32,31 @@ resource "google_cloud_run_v2_service" "app" {
         value = var.app_name
       }
 
+      env {
+        name  = "ATLAS_DB_NAME"
+        value = var.atlas_db_name
+      }
+
+      env {
+        name  = "ATLAS_COLLECTION"
+        value = var.atlas_collection
+      }
+
+      env {
+        name  = "DOCS_ENABLED"
+        value = tostring(var.docs_enabled)
+      }
+
+      env {
+        name = "ATLAS_CONNECTION_URL"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.atlas_connection_url.secret_id
+            version = "latest"
+          }
+        }
+      }
+
       resources {
         limits = {
           cpu    = "1"
@@ -53,5 +78,8 @@ resource "google_cloud_run_v2_service" "app" {
     }
   }
 
-  depends_on = [google_project_service.apis]
+  depends_on = [
+    google_project_service.apis,
+    google_secret_manager_secret_iam_member.runtime_reads_atlas_connection_url,
+  ]
 }

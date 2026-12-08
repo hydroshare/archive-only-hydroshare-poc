@@ -178,8 +178,9 @@ and `plan` for the Terraform one) before proposing it. Always ask before committ
 3. Add the Mongo client, `/api/search` and `/api/typeahead`, and their tests. Remove `/api/hello`.
 4. Add `/ready` and the OpenAPI docs.
 5. Add the local Atlas container, index definition, seed data and seed script.
-6. Add the comparison script, manual checklist and docs.
-7. Terraform: secret, API, and Cloud Run environment. Show the `terraform plan`.
+6. Terraform: secret, API, and Cloud Run environment. Show the `terraform plan`. The programmer then
+   deploys it, so the comparison script in the next commit can run against the deployed service.
+7. Add the comparison script, manual checklist and docs.
 
 ## Deploy (programmer)
 

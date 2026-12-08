@@ -12,3 +12,8 @@ output "runtime_service_account" {
   description = "Service account the service runs as."
   value       = google_service_account.runtime.email
 }
+
+output "atlas_connection_url_secret" {
+  description = "Secret Manager secret that holds the Atlas connection URL. Add its value with gcloud (see docs/deploy.md)."
+  value       = google_secret_manager_secret.atlas_connection_url.secret_id
+}
