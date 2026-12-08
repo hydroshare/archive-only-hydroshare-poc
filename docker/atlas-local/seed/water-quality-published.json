@@ -1,0 +1,121 @@
+{
+  "@context": "https://hydroshare.org/schema",
+  "@type": "ScientificDataset",
+  "additionalType": null,
+  "name": "Lake water quality and nutrient loading",
+  "description": "Water quality samples from Lake Tahoe and its tributaries, including nutrient concentrations, clarity and temperature profiles collected over two decades.",
+  "url": "http://www.hydroshare.org/resource/d4e5f60718293a4b5c6d7e8f90a1b2c3",
+  "identifier": ["http://www.hydroshare.org/resource/d4e5f60718293a4b5c6d7e8f90a1b2c3"],
+  "creator": [
+    {
+      "@type": "Person",
+      "email": "linh.nguyen@example.edu",
+      "identifier": null,
+      "affiliation": {
+        "@type": "Organization",
+        "url": null,
+        "address": null,
+        "name": "Sierra Limnology Center"
+      },
+      "name": "Nguyen, Linh"
+    },
+    {
+      "@type": "Person",
+      "email": null,
+      "identifier": null,
+      "affiliation": null,
+      "name": "Müller, Anke"
+    }
+  ],
+  "keywords": ["water quality", "nutrients", "Lake Tahoe", "clarity"],
+  "license": {
+    "@type": "CreativeWork",
+    "name": "This resource is shared under the Creative Commons Attribution CC BY.",
+    "description": null,
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "associatedMedia": null
+  },
+  "provider": {
+    "@type": "Organization",
+    "name": "HydroShare",
+    "url": "https://www.hydroshare.org/",
+    "address": null
+  },
+  "contributor": [
+    {
+      "@type": "Person",
+      "email": null,
+      "identifier": null,
+      "affiliation": null,
+      "name": "Okafor, Chidi"
+    }
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "HydroShare",
+    "url": "https://www.hydroshare.org/",
+    "address": null
+  },
+  "subjectOf": [],
+  "version": null,
+  "inLanguage": "eng",
+  "creativeWorkStatus": {
+    "@type": "DefinedTerm",
+    "name": "Published",
+    "description": "The resource has been formally published and has a DOI"
+  },
+  "funding": [
+    {
+      "@type": "Grant",
+      "description": null,
+      "identifier": null,
+      "funder": {
+        "@type": "Organization",
+        "url": "https://www.usgs.gov/",
+        "address": null,
+        "name": "United States Geological Survey"
+      },
+      "name": "Lake monitoring"
+    }
+  ],
+  "temporalCoverage": {
+    "@type": "DateRange",
+    "startDate": "2001-01-01T00:00:00",
+    "endDate": "2020-12-31T00:00:00"
+  },
+  "spatialCoverage": null,
+  "hasPart": [],
+  "isPartOf": [],
+  "relation": [],
+  "additionalProperty": null,
+  "associatedMedia": [],
+  "citation": [],
+  "sharing_status": null,
+  "viewCount": 875,
+  "additional_metadata": {},
+  "content_types": ["TimeSeriesLogicalFile", "CSVLogicalFile", "CompositeResource"],
+  "resource_id": "d4e5f60718293a4b5c6d7e8f90a1b2c3",
+  "doi": "10.4211/hs.d4e5f60718293a4b5c6d7e8f90a1b2c3",
+  "dateCreated": "2019-09-09T09:09:09.000",
+  "dateModified": "2020-12-31T23:59:59.999",
+  "datePublished": "2019-12-01T00:00:00.000",
+  "status": {
+    "public": true,
+    "discoverable": true,
+    "published": true,
+    "shareable": true
+  },
+  "_s3_filepath": "d4e5f60718293a4b5c6d7e8f90a1b2c3/.hsjsonld/dataset_metadata.json",
+  "first_creator": {
+    "@type": "Person",
+    "email": "linh.nguyen@example.edu",
+    "identifier": null,
+    "affiliation": {
+      "@type": "Organization",
+      "url": null,
+      "address": null,
+      "name": "Sierra Limnology Center"
+    },
+    "name": "Nguyen, Linh"
+  }
+}

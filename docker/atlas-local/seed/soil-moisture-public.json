@@ -1,0 +1,101 @@
+{
+  "@context": "https://hydroshare.org/schema",
+  "@type": "ScientificDataset",
+  "additionalType": null,
+  "name": "Soil moisture and evapotranspiration in irrigated fields",
+  "description": "Soil moisture sensor readings and evapotranspiration estimates from irrigated agricultural fields, used to compare irrigation scheduling methods.",
+  "url": "http://www.hydroshare.org/resource/e5f60718293a4b5c6d7e8f90a1b2c3d4",
+  "identifier": ["http://www.hydroshare.org/resource/e5f60718293a4b5c6d7e8f90a1b2c3d4"],
+  "creator": [
+    {
+      "@type": "Person",
+      "email": "m.garcia@example.edu",
+      "identifier": null,
+      "affiliation": {
+        "@type": "Organization",
+        "url": null,
+        "address": null,
+        "name": "Valley Agricultural Research Station"
+      },
+      "name": "Garcia, Maria"
+    }
+  ],
+  "keywords": ["soil moisture", "evapotranspiration", "irrigation", "agriculture"],
+  "license": {
+    "@type": "CreativeWork",
+    "name": "This resource is shared under the Creative Commons Attribution CC BY.",
+    "description": null,
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "associatedMedia": null
+  },
+  "provider": {
+    "@type": "Organization",
+    "name": "HydroShare",
+    "url": "https://www.hydroshare.org/",
+    "address": null
+  },
+  "contributor": [],
+  "publisher": null,
+  "subjectOf": [],
+  "version": null,
+  "inLanguage": "eng",
+  "creativeWorkStatus": {
+    "@type": "DefinedTerm",
+    "name": "Public",
+    "description": "The resource is publicly accessible and can be viewed or downloaded by anyone"
+  },
+  "funding": [
+    {
+      "@type": "Grant",
+      "description": null,
+      "identifier": null,
+      "funder": {
+        "@type": "Organization",
+        "url": "https://www.usda.gov/",
+        "address": null,
+        "name": "United States Department of Agriculture"
+      },
+      "name": "Irrigation efficiency"
+    }
+  ],
+  "temporalCoverage": {
+    "@type": "DateRange",
+    "startDate": "2015-04-01T00:00:00",
+    "endDate": "2018-10-31T00:00:00"
+  },
+  "spatialCoverage": null,
+  "hasPart": [],
+  "isPartOf": [],
+  "relation": [],
+  "additionalProperty": null,
+  "associatedMedia": [],
+  "citation": [],
+  "sharing_status": null,
+  "viewCount": 128,
+  "additional_metadata": {},
+  "content_types": ["CSVLogicalFile", "CompositeResource"],
+  "resource_id": "e5f60718293a4b5c6d7e8f90a1b2c3d4",
+  "doi": "",
+  "dateCreated": "2023-04-12T14:00:00.000",
+  "dateModified": "2023-09-30T18:20:05.125",
+  "datePublished": null,
+  "status": {
+    "public": true,
+    "discoverable": true,
+    "published": false,
+    "shareable": true
+  },
+  "_s3_filepath": "e5f60718293a4b5c6d7e8f90a1b2c3d4/.hsjsonld/dataset_metadata.json",
+  "first_creator": {
+    "@type": "Person",
+    "email": "m.garcia@example.edu",
+    "identifier": null,
+    "affiliation": {
+      "@type": "Organization",
+      "url": null,
+      "address": null,
+      "name": "Valley Agricultural Research Station"
+    },
+    "name": "Garcia, Maria"
+  }
+}

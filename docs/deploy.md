@@ -76,6 +76,53 @@ terraform apply
 Build and push, copy the new image reference into `image` in `terraform.tfvars`, plan and apply. To change the app
 name, edit `app_name` in `terraform.tfvars` and apply.
 
+## Connect the service to Atlas
+
+The service reads the discovery collection from MongoDB Atlas and will not start without its connection URL.
+The URL is a secret: Terraform creates an empty Secret Manager secret (`atlas-connection-url`), and you add the
+value yourself, so it never reaches the Terraform state or the repository. The database and collection names
+are plain settings (`atlas_db_name` and `atlas_collection` in `terraform.tfvars`).
+
+The Atlas cluster already accepts connections from any address (`0.0.0.0/0` in its IP access list), so no network
+change is needed. If that list is ever restricted, add this service's egress address (see the tech design,
+"Changes and diversions").
+
+1. Create a read-only user in Atlas. In the Atlas project, go to Database Access, Add New Database User, with
+   password authentication, a name like `slim-hs-poc-readonly`, and the built-in role `Only read any database`
+   (`readAnyDatabase`). The service only reads, so it needs no write role. Remove any default write role such as
+   `readWriteAnyDatabase`. The service queries only the database in `atlas_db_name`, but the user can read the
+   cluster's other databases too (the cluster is shared with production), so keep its password in Secret Manager
+   only. To restrict the user to one collection, use a custom role with the `find` action on that collection
+   (search and the lookup that returns the full document both need only `find`).
+
+2. Create the secret (and enable the Secret Manager API). Cloud Run needs a secret version to exist before it can
+   start a revision that uses the secret, so this one resource is applied first.
+
+   ```sh
+   cd terraform
+   terraform apply -target=google_secret_manager_secret.atlas_connection_url
+   cd ..
+   ```
+
+3. Add the connection URL as the secret's first version. Type it into the prompt, so it is not saved in your shell
+   history. Copy the SRV connection string from Atlas (Connect, Drivers) and put the user's password in it. It looks
+   like `mongodb+srv://slim-hs-poc-readonly:<password>@<cluster-host>/?retryWrites=true&w=majority`.
+
+   ```sh
+   read -rs ATLAS_URL
+   printf %s "$ATLAS_URL" | gcloud secrets versions add atlas-connection-url --data-file=-
+   unset ATLAS_URL
+   ```
+
+4. Build and push the image, put its reference in `terraform.tfvars`, then plan and apply as above. The apply gives
+   the runtime service account access to the secret and passes it to the service as `ATLAS_CONNECTION_URL`.
+
+5. Check readiness and a search through the proxy (next section). `/ready` returns 200 only if the service can
+   reach Atlas.
+
+To rotate the password, add a new secret version with the same command and deploy a new revision (Cloud Run reads
+`latest` when a revision starts).
+
 ## View or call the app through the proxy
 
 The service is private, so use the Cloud Run proxy. It runs requests as you. The port is 8081 here so that it
@@ -94,9 +141,28 @@ To call the API, in a second terminal:
 
 ```sh
 curl localhost:8081/health         # {"status":"ok"}
+curl localhost:8081/ready          # {"status":"ok"} only if Atlas can be reached
 curl localhost:8081/config.json    # {"appName":"Slim HydroShare"}
-curl localhost:8081/api/hello
+curl "localhost:8081/api/search?term=water"
 ```
+
+The API documentation is at `http://localhost:8081/api/docs`.
+
+## Compare with the Django endpoint
+
+With the proxy running, compare the deployed service with the Django discovery endpoint. Both read the same Atlas
+database (the service reads `atlas_db_name`, so compare with the Django environment that uses that database;
+beta by default).
+
+```sh
+make compare                                   # about 50 requests, every one must match
+make compare ARGS="--only sort"                # only the cases whose name contains "sort"
+make compare ARGS="--django-url https://other.example.org/hsapi/discovery-atlas"
+```
+
+It reports the status, the results, their order and every field for each request, and exits with an error if any
+differ. Data can change between the two calls, so run it again before treating a difference as a bug. The full
+post-deploy checklist is in [tests/manual-checklist.md](../tests/manual-checklist.md).
 
 An anonymous request must be rejected while `public_access` is `false`:
 

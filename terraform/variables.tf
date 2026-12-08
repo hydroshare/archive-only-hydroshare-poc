@@ -47,3 +47,20 @@ variable "max_instance_count" {
   type        = number
   default     = 2
 }
+
+variable "atlas_db_name" {
+  description = "Name of the MongoDB Atlas database the search reads from (ATLAS_DB_NAME)."
+  type        = string
+}
+
+variable "atlas_collection" {
+  description = "Name of the discovery collection (ATLAS_COLLECTION)."
+  type        = string
+  default     = "discovery"
+}
+
+variable "docs_enabled" {
+  description = "Serve the OpenAPI spec and docs page at /api/openapi.json and /api/docs (DOCS_ENABLED)."
+  type        = bool
+  default     = true
+}

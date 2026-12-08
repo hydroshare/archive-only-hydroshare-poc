@@ -1,0 +1,115 @@
+{
+  "@context": "https://hydroshare.org/schema",
+  "@type": "ScientificDataset",
+  "additionalType": null,
+  "name": "Streamflow trends in the Colorado River Basin",
+  "description": "Daily streamflow records from 120 gauging stations in the Colorado River Basin, with trend statistics for each station. The data support studies of how snowmelt timing and drought affect river discharge.",
+  "url": "http://www.hydroshare.org/resource/a1b2c3d4e5f60718293a4b5c6d7e8f90",
+  "identifier": ["http://www.hydroshare.org/resource/a1b2c3d4e5f60718293a4b5c6d7e8f90"],
+  "creator": [
+    {
+      "@type": "Person",
+      "email": "jane.doe@example.edu",
+      "identifier": null,
+      "affiliation": {
+        "@type": "Organization",
+        "url": null,
+        "address": null,
+        "name": "Example State University"
+      },
+      "name": "Doe, Jane"
+    },
+    {
+      "@type": "Person",
+      "email": null,
+      "identifier": null,
+      "affiliation": null,
+      "name": "Okafor, Chidi"
+    }
+  ],
+  "keywords": ["streamflow", "Colorado River", "drought", "snowmelt"],
+  "license": {
+    "@type": "CreativeWork",
+    "name": "This resource is shared under the Creative Commons Attribution CC BY.",
+    "description": null,
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "associatedMedia": null
+  },
+  "provider": {
+    "@type": "Organization",
+    "name": "HydroShare",
+    "url": "https://www.hydroshare.org/",
+    "address": null
+  },
+  "contributor": [],
+  "publisher": {
+    "@type": "Organization",
+    "name": "HydroShare",
+    "url": "https://www.hydroshare.org/",
+    "address": null
+  },
+  "subjectOf": [],
+  "version": null,
+  "inLanguage": "eng",
+  "creativeWorkStatus": {
+    "@type": "DefinedTerm",
+    "name": "Published",
+    "description": "The resource has been formally published and has a DOI"
+  },
+  "funding": [
+    {
+      "@type": "Grant",
+      "description": null,
+      "identifier": null,
+      "funder": {
+        "@type": "Organization",
+        "url": "https://www.nsf.gov/",
+        "address": null,
+        "name": "National Science Foundation"
+      },
+      "name": "Drought and river discharge"
+    }
+  ],
+  "temporalCoverage": {
+    "@type": "DateRange",
+    "startDate": "2000-01-01T00:00:00",
+    "endDate": "2010-12-31T00:00:00"
+  },
+  "spatialCoverage": null,
+  "hasPart": [],
+  "isPartOf": [],
+  "relation": [],
+  "additionalProperty": null,
+  "associatedMedia": [],
+  "citation": [
+    "Doe, J., C. Okafor (2021). Streamflow trends in the Colorado River Basin, HydroShare, http://www.hydroshare.org/resource/a1b2c3d4e5f60718293a4b5c6d7e8f90"
+  ],
+  "sharing_status": null,
+  "viewCount": 1520,
+  "additional_metadata": {},
+  "content_types": ["TimeSeriesLogicalFile", "CompositeResource"],
+  "resource_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+  "doi": "10.4211/hs.a1b2c3d4e5f60718293a4b5c6d7e8f90",
+  "dateCreated": "2020-03-04T05:06:07.123",
+  "dateModified": "2021-06-01T12:30:45.500",
+  "datePublished": "2021-05-20T09:00:00.000",
+  "status": {
+    "public": true,
+    "discoverable": true,
+    "published": true,
+    "shareable": true
+  },
+  "_s3_filepath": "a1b2c3d4e5f60718293a4b5c6d7e8f90/.hsjsonld/dataset_metadata.json",
+  "first_creator": {
+    "@type": "Person",
+    "email": "jane.doe@example.edu",
+    "identifier": null,
+    "affiliation": {
+      "@type": "Organization",
+      "url": null,
+      "address": null,
+      "name": "Example State University"
+    },
+    "name": "Doe, Jane"
+  }
+}

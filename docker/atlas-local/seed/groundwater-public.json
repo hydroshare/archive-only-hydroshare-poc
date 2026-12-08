@@ -1,0 +1,114 @@
+{
+  "@context": "https://hydroshare.org/schema",
+  "@type": "ScientificDataset",
+  "additionalType": null,
+  "name": "Groundwater levels in the High Plains Aquifer",
+  "description": "Monthly groundwater level measurements from observation wells across the High Plains Aquifer, compiled from state and federal monitoring networks.",
+  "url": "http://www.hydroshare.org/resource/b2c3d4e5f60718293a4b5c6d7e8f90a1",
+  "identifier": ["http://www.hydroshare.org/resource/b2c3d4e5f60718293a4b5c6d7e8f90a1"],
+  "creator": [
+    {
+      "@type": "Person",
+      "email": "r.roe@example.org",
+      "identifier": null,
+      "affiliation": {
+        "@type": "Organization",
+        "url": null,
+        "address": null,
+        "name": "Plains Water Institute"
+      },
+      "name": "Roe, Richard"
+    }
+  ],
+  "keywords": ["groundwater", "aquifer", "wells", "Great Plains"],
+  "license": {
+    "@type": "CreativeWork",
+    "name": "This resource is shared under the Creative Commons Attribution CC BY.",
+    "description": null,
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "associatedMedia": null
+  },
+  "provider": {
+    "@type": "Organization",
+    "name": "HydroShare",
+    "url": "https://www.hydroshare.org/",
+    "address": null
+  },
+  "contributor": [
+    {
+      "@type": "Person",
+      "email": "jane.doe@example.edu",
+      "identifier": null,
+      "affiliation": {
+        "@type": "Organization",
+        "url": null,
+        "address": null,
+        "name": "Example State University"
+      },
+      "name": "Doe, Jane"
+    }
+  ],
+  "publisher": null,
+  "subjectOf": [],
+  "version": null,
+  "inLanguage": "eng",
+  "creativeWorkStatus": {
+    "@type": "DefinedTerm",
+    "name": "Public",
+    "description": "The resource is publicly accessible and can be viewed or downloaded by anyone"
+  },
+  "funding": [
+    {
+      "@type": "Grant",
+      "description": null,
+      "identifier": null,
+      "funder": {
+        "@type": "Organization",
+        "url": "https://www.usgs.gov/",
+        "address": null,
+        "name": "United States Geological Survey"
+      },
+      "name": "Aquifer monitoring"
+    }
+  ],
+  "temporalCoverage": {
+    "@type": "DateRange",
+    "startDate": "1990-01-01T00:00:00",
+    "endDate": "2005-12-31T00:00:00"
+  },
+  "spatialCoverage": null,
+  "hasPart": [],
+  "isPartOf": [],
+  "relation": [],
+  "additionalProperty": null,
+  "associatedMedia": [],
+  "citation": [],
+  "sharing_status": null,
+  "viewCount": 310,
+  "additional_metadata": {},
+  "content_types": ["CSVLogicalFile", "CompositeResource"],
+  "resource_id": "b2c3d4e5f60718293a4b5c6d7e8f90a1",
+  "doi": "",
+  "dateCreated": "2022-08-15T10:20:30.000",
+  "dateModified": "2023-02-10T08:15:00.250",
+  "datePublished": null,
+  "status": {
+    "public": true,
+    "discoverable": true,
+    "published": false,
+    "shareable": true
+  },
+  "_s3_filepath": "b2c3d4e5f60718293a4b5c6d7e8f90a1/.hsjsonld/dataset_metadata.json",
+  "first_creator": {
+    "@type": "Person",
+    "email": "r.roe@example.org",
+    "identifier": null,
+    "affiliation": {
+      "@type": "Organization",
+      "url": null,
+      "address": null,
+      "name": "Plains Water Institute"
+    },
+    "name": "Roe, Richard"
+  }
+}

@@ -13,6 +13,11 @@ This repo is a POC of a streamlined version of the HydroShare data repository ap
 production codebase is at `/Users/callie/src/hydroshare`. Consult it when needed (for example for existing
 behavior, the Discover SPA, search query logic and data formats). Treat it as read-only reference.
 
+The infrastructure code for the existing deployment is at
+`/Users/callie/src/platform-recipes/hydroshare/infrastructure/cloud-native` (for example the buckets, CORS,
+IAM and Cloud Run setup). You may read both locations, including with read-only terminal commands such as
+`grep`, `git log` and `git show`, without asking first. Never modify them.
+
 POC definition: configurable branding, search, a resource landing page, an app home page, no downloads, no
 edits, no authentication, under $300 per month excluding storage.
 
@@ -48,7 +53,7 @@ pyproject.toml       Python project and tool config (uv, ruff, mypy, pytest)
 docs/                guides, for example deploy.md
 .env.example         every configuration variable, no secrets
 docker-compose.yml   local stack
-docker/              Dockerfile(s)
+docker/              Dockerfile(s), and the local Atlas index definition and seed data (docker/atlas-local)
 service/             FastAPI service (search, typeahead, /config.json, static files)
 frontend/            Vue SPA (extracted from the Django repo with history)
 terraform/           Cloud Run, IAM, secrets, Artifact Registry

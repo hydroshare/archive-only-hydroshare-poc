@@ -398,6 +398,9 @@ These are deferred on purpose. Nothing here blocks the POC.
   still reaches the service, and a separate frontend deploy step (with `config.json` still coming from the
   service).
 - **Search payload.** Project only the fields the result cards use instead of returning the full document.
+- **Search response model.** `/api/search` and `/api/typeahead` return the raw Atlas result, as the Django
+  endpoint does, so the OpenAPI spec has no response schema. Once the payload is projected (above), define a
+  response model for it, serialize through it and document it in the spec.
 - **Caching.** Deferred. Options when it is needed: `Cache-Control` headers on search and typeahead responses,
   a short in-memory cache in the SPA's storage module for metadata files and listings (the POC reads live
   data, so TTLs must be short), `Cache-Control` metadata on the GCS objects (set by the application that
@@ -720,4 +723,8 @@ entry gives the date, the issue, what changed and why.
   Cloud Run reserves some URL paths ending in `z`, so requests to them from outside the instance (the
   proxy, uptime checks, the post-deploy check) never reach the container. The behavior described for each
   endpoint is unchanged.
+- 2026-12-04, #6578: Cloud Run reaches the shared Atlas cluster over the public internet. The cluster's IP
+  access list already allows `0.0.0.0/0`, so no allowlist change is made. Access relies on TLS and a read-only
+  user limited to the beta `discovery` collection. Follow-up: a static egress IP, or Private Service Connect
+  (needs an M10 or higher tier), if the list is restricted.
 
