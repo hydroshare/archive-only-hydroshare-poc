@@ -45,6 +45,9 @@ def test_api_routes_take_priority_over_the_fallback(client: TestClient) -> None:
     assert client.get("/api/search").json() == []
     assert client.get("/api/typeahead", params={"term": "x"}).json() == []
     assert client.get("/health").json() == {"status": "ok"}
+    assert client.get("/ready").json() == {"status": "ok"}
+    assert client.get("/api/openapi.json").status_code == 200
+    assert client.get("/api/docs").status_code == 200
     assert client.get("/config.json").json() == {"appName": "Test App"}
 
 

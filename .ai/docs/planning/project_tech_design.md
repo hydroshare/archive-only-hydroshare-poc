@@ -398,6 +398,9 @@ These are deferred on purpose. Nothing here blocks the POC.
   still reaches the service, and a separate frontend deploy step (with `config.json` still coming from the
   service).
 - **Search payload.** Project only the fields the result cards use instead of returning the full document.
+- **Search response model.** `/api/search` and `/api/typeahead` return the raw Atlas result, as the Django
+  endpoint does, so the OpenAPI spec has no response schema. Once the payload is projected (above), define a
+  response model for it, serialize through it and document it in the spec.
 - **Caching.** Deferred. Options when it is needed: `Cache-Control` headers on search and typeahead responses,
   a short in-memory cache in the SPA's storage module for metadata files and listings (the POC reads live
   data, so TTLs must be short), `Cache-Control` metadata on the GCS objects (set by the application that

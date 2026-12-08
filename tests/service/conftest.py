@@ -12,10 +12,17 @@ class MockDiscovery:
     def __init__(self) -> None:
         self.pipelines: list[list[dict[str, Any]]] = []
         self.result: list[dict[str, Any]] = []
+        self.pings = 0
+        self.ping_error: Exception | None = None
 
     def aggregate(self, pipeline: list[dict[str, Any]]) -> list[dict[str, Any]]:
         self.pipelines.append(pipeline)
         return self.result
+
+    def ping(self) -> None:
+        self.pings += 1
+        if self.ping_error is not None:
+            raise self.ping_error
 
 
 @pytest.fixture

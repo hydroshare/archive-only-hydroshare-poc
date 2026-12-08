@@ -27,11 +27,25 @@ class FakeDatabase:
         return self.client.collections.setdefault(key, FakeCollection())
 
 
+class FakeAdmin:
+    def __init__(self) -> None:
+        self.commands: list[str] = []
+        self.error: Exception | None = None
+
+    def command(self, name: str) -> dict[str, int]:
+        self.commands.append(name)
+        if self.error is not None:
+            raise self.error
+        return {"ok": 1}
+
+
 class FakeClient:
     instances: list["FakeClient"] = []
 
-    def __init__(self, url: str) -> None:
+    def __init__(self, url: str, **options: Any) -> None:
         self.url = url
+        self.options = options
+        self.admin = FakeAdmin()
         self.collections: dict[tuple[str, str], FakeCollection] = {}
         FakeClient.instances.append(self)
 
@@ -68,3 +82,24 @@ def test_aggregate_returns_a_list_of_the_cursor_results() -> None:
 def test_from_settings_requires_the_connection_url() -> None:
     with pytest.raises(ValueError, match="ATLAS_CONNECTION_URL"):
         MongoDiscovery.from_settings(Settings())
+
+
+def test_ping_sends_the_ping_command() -> None:
+    MongoDiscovery("mongodb://host/", "db", "coll").ping()
+    (client,) = FakeClient.instances
+    assert client.admin.commands == ["ping"]
+
+
+def test_ping_raises_when_atlas_is_unreachable() -> None:
+    discovery = MongoDiscovery("mongodb://host/", "db", "coll")
+    (client,) = FakeClient.instances
+    client.admin.error = ConnectionError("no route to host")
+    with pytest.raises(ConnectionError):
+        discovery.ping()
+
+
+def test_client_gives_up_on_an_unreachable_server_quickly() -> None:
+    MongoDiscovery("mongodb://host/", "db", "coll")
+    (client,) = FakeClient.instances
+    assert client.options == {"serverSelectionTimeoutMS": mongo.SERVER_SELECTION_TIMEOUT_MS}
+    assert mongo.SERVER_SELECTION_TIMEOUT_MS <= 10_000

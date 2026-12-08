@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from hs_discover_api.api import create_api_app
 from hs_discover_api.config import Settings
+from hs_discover_api.search_query import SearchQuery
 
 
 @pytest.fixture
@@ -19,6 +20,58 @@ def test_health(client: TestClient, discovery: MockDiscovery) -> None:
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
     assert discovery.pipelines == []
+    assert discovery.pings == 0
+
+
+def test_ready_pings_atlas(client: TestClient, discovery: MockDiscovery) -> None:
+    response = client.get("/ready")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+    assert discovery.pings == 1
+
+
+def test_ready_is_503_when_atlas_is_unreachable(
+    client: TestClient, discovery: MockDiscovery
+) -> None:
+    discovery.ping_error = ConnectionError("no route to host")
+    response = client.get("/ready")
+    assert response.status_code == 503
+    assert response.json() == {"status": "unavailable"}
+
+
+def test_openapi_spec_describes_only_get_operations(client: TestClient) -> None:
+    response = client.get("/api/openapi.json")
+    assert response.status_code == 200
+    paths = response.json()["paths"]
+    assert {"/api/search", "/api/typeahead", "/health", "/ready", "/config.json"} <= set(paths)
+    assert all(set(operations) == {"get"} for operations in paths.values())
+
+
+def test_openapi_search_parameters_match_the_search_query(client: TestClient) -> None:
+    spec = client.get("/api/openapi.json").json()
+    documented = {p["name"] for p in spec["paths"]["/api/search"]["get"]["parameters"]}
+    assert documented == set(SearchQuery.model_fields)
+    typeahead = {p["name"] for p in spec["paths"]["/api/typeahead"]["get"]["parameters"]}
+    assert typeahead == {"term", "field"}
+
+
+def test_openapi_search_parameters_are_described(client: TestClient) -> None:
+    spec = client.get("/api/openapi.json").json()
+    parameters = spec["paths"]["/api/search"]["get"]["parameters"]
+    assert all(p.get("description") for p in parameters)
+
+
+def test_docs_page_is_served(client: TestClient) -> None:
+    response = client.get("/api/docs")
+    assert response.status_code == 200
+    assert "/api/openapi.json" in response.text
+
+
+def test_docs_can_be_disabled(discovery: MockDiscovery) -> None:
+    client = TestClient(create_api_app(Settings(docs_enabled=False), discovery))
+    assert client.get("/api/docs").status_code == 404
+    assert client.get("/api/openapi.json").status_code == 404
+    assert client.get("/api/search").status_code == 200
 
 
 def test_config_json_contains_only_public_config(client: TestClient) -> None:

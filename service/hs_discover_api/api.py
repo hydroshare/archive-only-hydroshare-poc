@@ -1,5 +1,6 @@
 """The API endpoints. Only GET routes are defined (read-only service)."""
 
+import logging
 from typing import Annotated, Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -17,6 +18,8 @@ from hs_discover_api.search_query import (
     to_json_safe,
 )
 
+logger = logging.getLogger(__name__)
+
 SORT_BY_DESCRIPTION = (
     "Field to sort by. One of: viewCount, name, dateCreated, lastModified, creatorName, relevance. "
     "Defaults to lastModified, newest first."
@@ -24,7 +27,13 @@ SORT_BY_DESCRIPTION = (
 
 
 def create_api_app(settings: Settings, discovery: Discovery) -> FastAPI:
-    app = FastAPI(title="Slim HydroShare", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(
+        title="Slim HydroShare",
+        description="Read-only search over the HydroShare discovery index.",
+        docs_url="/api/docs" if settings.docs_enabled else None,
+        openapi_url="/api/openapi.json" if settings.docs_enabled else None,
+        redoc_url=None,
+    )
     tuning = SearchTuning.from_settings(settings)
 
     @app.exception_handler(RequestValidationError)
@@ -32,9 +41,23 @@ def create_api_app(settings: Settings, discovery: Discovery) -> FastAPI:
         detail = "; ".join(f"{error['loc'][-1]}: {error['msg']}" for error in exc.errors())
         return JSONResponse({"detail": detail}, status_code=400)
 
-    @app.get("/health")
+    @app.get("/health", summary="Liveness check")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get(
+        "/ready",
+        summary="Readiness check",
+        description="Checks that MongoDB Atlas can be reached.",
+        responses={503: {"description": "Atlas cannot be reached."}},
+    )
+    def ready() -> JSONResponse:
+        try:
+            discovery.ping()
+        except Exception:
+            logger.warning("Atlas readiness check failed", exc_info=True)
+            return JSONResponse({"status": "unavailable"}, status_code=503)
+        return JSONResponse({"status": "ok"})
 
     @app.get("/config.json")
     def config() -> dict[str, str]:
