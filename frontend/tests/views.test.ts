@@ -1,8 +1,10 @@
-import { mount } from '@vue/test-utils'
+import { Notifications } from '@cznethub/cznet-vue-core'
+import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
 import App from '../src/App.vue'
 import { configKey } from '../src/config'
+import { createAppVuetify } from '../src/plugins/vuetify'
 import { createAppRouter } from '../src/router'
 
 async function mountAt(path: string) {
@@ -10,7 +12,11 @@ async function mountAt(path: string) {
   await router.push(path)
   await router.isReady()
   const wrapper = mount(App, {
-    global: { plugins: [router], provide: { [configKey as symbol]: { appName: 'Test App' } } },
+    attachTo: document.body,
+    global: {
+      plugins: [router, createAppVuetify()],
+      provide: { [configKey as symbol]: { appName: 'Test App' } },
+    },
   })
   return { router, wrapper }
 }
@@ -44,5 +50,14 @@ describe('views', () => {
     expect(wrapper.find('h1').text()).toBe('Resource')
     expect(wrapper.find('code').text()).toBe('abc123')
     expect(wrapper.find('header').text()).toContain('Test App')
+  })
+})
+
+describe('notifications', () => {
+  it('shows a toast from cznet-vue-core through Vuetify', async () => {
+    await mountAt('/')
+    Notifications.toast({ message: 'Search failed', type: 'error' })
+    await flushPromises()
+    expect(document.body.textContent).toContain('Search failed')
   })
 })
