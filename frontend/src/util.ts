@@ -40,3 +40,30 @@ export function formatDate(date: string): string {
     day: '2-digit',
   })
 }
+
+/** Orders a range and clips it to `min` and `max`. */
+export function clampRange(range: [number, number], min: number, max: number): [number, number] {
+  const [start, end] = range[0] > range[1] ? [range[1], range[0]] : range
+  return [Math.max(min, start), Math.min(max, end)]
+}
+
+export interface IHighlightPart {
+  text: string
+  bold: boolean
+}
+
+/**
+ * Splits `title` at the first (case-sensitive) occurrence of `match`, so the occurrence can be shown
+ * in bold without building HTML from the text.
+ */
+export function highlightParts(title: string, match: string | null): IHighlightPart[] {
+  const index = match ? title.indexOf(match) : -1
+  if (!match || index < 0) {
+    return [{ text: title, bold: false }]
+  }
+  return [
+    { text: title.slice(0, index), bold: false },
+    { text: match, bold: true },
+    { text: title.slice(index + match.length), bold: false },
+  ].filter((part) => part.text)
+}

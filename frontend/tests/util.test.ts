@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EnumHistoryTypes } from '../src/types'
-import { formatDate, getQueryString } from '../src/util'
+import { clampRange, formatDate, getQueryString, highlightParts } from '../src/util'
 
 describe('getQueryString', () => {
   it('serializes primitive values', () => {
@@ -59,5 +59,58 @@ describe('formatDate', () => {
   it('formats as month/day/year in en-US with a two-digit day', () => {
     expect(formatDate('2020-01-15T12:00:00Z')).toBe('1/15/2020')
     expect(formatDate('2020-03-05T12:00:00Z')).toBe('3/05/2020')
+  })
+})
+
+describe('clampRange', () => {
+  it('keeps a range inside the limits', () => {
+    expect(clampRange([2015, 2020], 2010, 2025)).toEqual([2015, 2020])
+  })
+
+  it('orders a reversed range', () => {
+    expect(clampRange([2020, 2015], 2010, 2025)).toEqual([2015, 2020])
+  })
+
+  it('clips each end to the limits', () => {
+    expect(clampRange([1990, 2050], 2010, 2025)).toEqual([2010, 2025])
+  })
+
+  it('does not change its argument', () => {
+    const range: [number, number] = [2020, 2015]
+    clampRange(range, 2010, 2025)
+    expect(range).toEqual([2020, 2015])
+  })
+})
+
+describe('highlightParts', () => {
+  it('splits around the first occurrence', () => {
+    expect(highlightParts('snow water snow', 'water')).toEqual([
+      { text: 'snow ', bold: false },
+      { text: 'water', bold: true },
+      { text: ' snow', bold: false },
+    ])
+  })
+
+  it('omits empty parts', () => {
+    expect(highlightParts('snow', 'snow')).toEqual([{ text: 'snow', bold: true }])
+    expect(highlightParts('snowpack', 'snow')).toEqual([
+      { text: 'snow', bold: true },
+      { text: 'pack', bold: false },
+    ])
+  })
+
+  it('is case sensitive', () => {
+    expect(highlightParts('Snow', 'snow')).toEqual([{ text: 'Snow', bold: false }])
+  })
+
+  it('returns the whole text without a match', () => {
+    expect(highlightParts('snow', null)).toEqual([{ text: 'snow', bold: false }])
+    expect(highlightParts('snow', '')).toEqual([{ text: 'snow', bold: false }])
+    expect(highlightParts('snow', 'rain')).toEqual([{ text: 'snow', bold: false }])
+  })
+
+  it('never turns text into markup', () => {
+    const parts = highlightParts('<img src=x onerror=alert(1)>', 'img')
+    expect(parts.map((part) => part.text).join('')).toBe('<img src=x onerror=alert(1)>')
   })
 })

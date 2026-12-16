@@ -81,9 +81,53 @@ what the POC does and whether it deliberately differs from the original.
 - **POC:** Ported as is.
 - **Checked:** by reading the code and the service's output on seed data. Not checked against beta data.
 
+### 7. Search hints are rendered as HTML (stored XSS)
+
+- **Where:** `components/search/cd.search.vue` (`v-html="boldStart(item.raw.key, valueInternal)"`).
+- **Issue:** The hint text is put into the page as HTML. `boldStart` only wraps the typed text in `<b>` and
+  does not escape anything. Database hints come from the highlights of indexed metadata (resource names,
+  descriptions, keywords and creator names, which resource owners write), so a resource whose text contains
+  HTML or script runs it in the browser of anyone whose typeahead matches it. History hints are the
+  visitor's own text.
+- **Status:** Fixed in the POC.
+- **POC:** `highlightParts` splits the text around the match and the template renders the parts as text.
+  The tests check that markup in a hint is shown as text and creates no elements.
+- **Checked:** by reading the code. Not tried against a live deployment.
+
+### 8. The range input changes its props and the shared initial range
+
+- **Where:** `components/search-results/cd.range-input.vue` (`modelValue[0] = +$event`, and the `range`
+  computed, which swaps values in place), and the `clear` functions in `cd.search-results.vue`
+  (`state.creationDate = INITIAL_RANGE`).
+- **Issue:** The component edits the array it was given instead of emitting a new one. `clear` stores the
+  shared `INITIAL_RANGE` constant itself as the filter value, so typing in a cleared range edits the constant.
+  Later clears, and the defaults, then start from the edited values.
+- **Status:** Fixed in the POC.
+- **POC:** The component emits new arrays and never edits its props, and the filter and defaults use copies of
+  `INITIAL_RANGE`.
+- **Checked:** by reading the code.
+
+### 9. A range in the URL with one value throws
+
+- **Where:** `components/search-results/filter.ts` (`Filter.loadFromRoute`).
+- **Issue:** A range parameter is read with `.map`, which assumes the router gave an array. A URL such as
+  `?py=2010` gives a string, so `loadFromRoute` throws a `TypeError` while the page is being set up.
+- **Status:** Ported as is.
+- **POC:** Same as the original. Valid URLs, which always carry both values, work.
+- **Checked:** by reading the code. Not run.
+
+### 10. The search box never stops listening to typing
+
+- **Where:** `components/search/cd.search.vue` (the `fromEvent(..., "input")` subscription).
+- **Issue:** The subscription is never unsubscribed, so a typeahead request that is in flight when the
+  component goes away can still update its state.
+- **Status:** Fixed in the POC.
+- **POC:** The subscription is closed when the component is unmounted.
+- **Checked:** by reading the code.
+
 ## Application shell and theme
 
-### 7. Fonts and icons are loaded from a CDN, at a different version than the bundled one
+### 11. Fonts and icons are loaded from a CDN, at a different version than the bundled one
 
 - **Where:** `App.vue` (in the template, two `<link>` tags).
 - **Issue:** The app links the Google Fonts Roboto stylesheet and `@mdi/font@6.x` from jsDelivr, while
@@ -93,7 +137,7 @@ what the POC does and whether it deliberately differs from the original.
 - **POC:** Not ported. Icons come from the bundled `@mdi/font`.
 - **Checked:** by reading the code.
 
-### 8. The light theme `surface` color is missing its `#`
+### 12. The light theme `surface` color is missing its `#`
 
 - **Where:** `modules/vuetify.ts` (`surface: "FFF"`).
 - **Issue:** Vuetify expects a CSS color, so `FFF` is not valid.
@@ -101,7 +145,7 @@ what the POC does and whether it deliberately differs from the original.
 - **POC:** Uses `#ffffff`.
 - **Checked:** by reading the code.
 
-### 9. The footer support email link does not interpolate
+### 13. The footer support email link does not interpolate
 
 - **Where:** `components/base/cd.footer.vue` (`<a href="mailto:{{$t('footer.supportEmail')}}">`).
 - **Issue:** Vue 3 does not interpolate `{{ }}` inside attributes, so the link is literally that text. It
@@ -112,7 +156,7 @@ what the POC does and whether it deliberately differs from the original.
 
 ## Landing page branch (not part of search)
 
-### 10. `sizeToBytes` mixes decimal and binary units
+### 14. `sizeToBytes` mixes decimal and binary units
 
 - **Where:** `util.ts` on `6016-dedicated-landing-page` (`sizeToBytes`).
 - **Issue:** `kb = 1000` but `mb = 1024 * kb`, `gb = 1024 * mb` and `tb = 1024 * gb`, so "MB" is 1,024,000
@@ -123,7 +167,7 @@ what the POC does and whether it deliberately differs from the original.
 
 ## In other repositories
 
-### 11. `@cznethub/cznet-vue-core` 0.4.0 declares Vuetify twice
+### 15. `@cznethub/cznet-vue-core` 0.4.0 declares Vuetify twice
 
 - **Where:** `cznethub/cznet-vue-core`, `package.json`.
 - **Issue:** The published 0.4.0 lists `vuetify ^3.9.0` as a peer dependency and `vuetify ^4.1.5` as a
