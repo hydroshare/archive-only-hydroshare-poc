@@ -1,0 +1,135 @@
+# Issues found in the original code
+
+Problems found in the HydroShare repository's Discover app (`discovery-atlas/frontend`) while porting it to
+this repository. They are recorded so the fixes can be brought back to HydroShare. Each entry says what the
+issue is, where it is, its status in the POC, and what the POC does about it.
+
+Commits compared: `develop` at `134c856b6` and `6016-dedicated-landing-page` at `e8fd8d6db`. Paths are
+relative to `discovery-atlas/frontend/src/` unless stated. Entries say whether they were checked by reading
+the code only, or also against running behavior or data.
+
+Add an entry whenever a port turns up a bug, an oversight or a surprising behavior, even if the POC does not
+fix it. Give it a status (Fixed in the POC, Ported as is, Not ported, or Worked around in the POC), and say
+what the POC does and whether it deliberately differs from the original.
+
+## Search
+
+### 1. A failed search shows no error
+
+- **Where:** `models/search.model.ts` (`Search.search`) and `components/search-results/cd.search-results.vue`
+  (`pushSearchRoute`).
+- **Issue:** `Search.search` catches every error, logs it and returns `undefined`. The page's "Failed to perform
+  search" toast, and the code that clears the results, sit in a `try` around `router.push`, which does not
+  throw for a failed fetch. The toast is unreachable for network and HTTP errors, and the previous results stay
+  on screen.
+- **Status:** Fixed in the POC.
+- **POC:** `search` clears the results and throws, and the results page shows the toast. A search cancelled by a
+  newer one is not an error.
+- **Checked:** by reading the code.
+
+### 2. Search history is keyed by text only, so the type flips
+
+- **Where:** `models/search-history.model.ts` (`primaryKey = "key"`, `log`, `deleteHint`).
+- **Issue:** One entry exists per text. Searching "streamflow" as a term and later as a subject keyword
+  replaces the entry and changes its type, so the term box stops offering it. Deleting a hint also deletes it
+  for every field.
+- **Status:** Fixed in the POC.
+- **POC:** Entries are keyed by type and text, so each field has its own history. `deleteHint` takes the type.
+- **Checked:** by reading the code.
+
+### 3. `fetchMore` throws when there are no results, and changes its argument
+
+- **Where:** `models/search.model.ts` (`Search.fetchMore`).
+- **Issue:** It reads `results[results.length - 1]._paginationToken`, which throws a `TypeError` if the list is
+  empty (for example if infinite scroll fires first). It also writes `paginationToken` onto the params object
+  it was given.
+- **Status:** Fixed in the POC.
+- **POC:** Returns false when there are no results, and builds a new params object.
+- **Checked:** by reading the code.
+
+### 4. The temporal coverage default does not match its slider
+
+- **Where:** `models/search-results.model.ts` (state), `components/search-results/cd.search-results.vue`
+  (the `dataCoverage` filter).
+- **Issue:** The state defaults `dataCoverage` to 2010 up to this year, but the slider's minimum is 1900 and
+  "clear" resets it to 1900 up to this year. Enabling the filter starts at 2010, and clearing and re-enabling
+  starts at 1900.
+- **Status:** Ported as is.
+- **POC:** Kept both values (`useSearchFilters`). Unclear which is intended.
+- **Checked:** by reading the code.
+
+### 5. State and persistence leftovers
+
+- **Where:** `models/persistedPaths.ts`, `components/search-results/cd.search-sidebar.vue`, `constants.ts`,
+  `types.ts`.
+- **Issue:**
+  - `persistedPaths` lists `entities.search-results.sort`, but that state has no `sort`.
+  - The sidebar reads `Search.$state.isFetchingContentTypes`, which is not in the `Search` state, so it is
+    always `undefined`. `ENDPOINTS` also defines `typeaheadCreator` and `contentTypes`, which nothing calls.
+  - `types.ts` contains an unused sample `$search` pipeline (`const a = [...]`).
+- **Status:** Not ported.
+- **POC:** None of these are ported.
+- **Checked:** by reading the code and searching for callers.
+
+### 6. Result dates have no time zone
+
+- **Where:** `util.ts` (`formatDate`).
+- **Issue:** The API returns datetimes without a zone (for example `2020-03-04T05:06:07.123`), and
+  `new Date(...)` parses them as local time. A date stored at midnight UTC could show as the previous day in
+  zones west of UTC.
+- **Status:** Ported as is.
+- **POC:** Ported as is.
+- **Checked:** by reading the code and the service's output on seed data. Not checked against beta data.
+
+## Application shell and theme
+
+### 7. Fonts and icons are loaded from a CDN, at a different version than the bundled one
+
+- **Where:** `App.vue` (in the template, two `<link>` tags).
+- **Issue:** The app links the Google Fonts Roboto stylesheet and `@mdi/font@6.x` from jsDelivr, while
+  `package.json` bundles `@mdi/font` 7.4. This adds an external runtime dependency, and the two icon versions
+  can differ.
+- **Status:** Not ported.
+- **POC:** Not ported. Icons come from the bundled `@mdi/font`.
+- **Checked:** by reading the code.
+
+### 8. The light theme `surface` color is missing its `#`
+
+- **Where:** `modules/vuetify.ts` (`surface: "FFF"`).
+- **Issue:** Vuetify expects a CSS color, so `FFF` is not valid.
+- **Status:** Fixed in the POC.
+- **POC:** Uses `#ffffff`.
+- **Checked:** by reading the code.
+
+### 9. The footer support email link does not interpolate
+
+- **Where:** `components/base/cd.footer.vue` (`<a href="mailto:{{$t('footer.supportEmail')}}">`).
+- **Issue:** Vue 3 does not interpolate `{{ }}` inside attributes, so the link is literally that text. It
+  needs `:href="`mailto:${$t(...)}`"`.
+- **Status:** Not ported.
+- **POC:** The footer is not ported (it becomes configuration in M4).
+- **Checked:** by reading the code only.
+
+## Landing page branch (not part of search)
+
+### 10. `sizeToBytes` mixes decimal and binary units
+
+- **Where:** `util.ts` on `6016-dedicated-landing-page` (`sizeToBytes`).
+- **Issue:** `kb = 1000` but `mb = 1024 * kb`, `gb = 1024 * mb` and `tb = 1024 * gb`, so "MB" is 1,024,000
+  bytes and the larger units compound it.
+- **Status:** Not ported.
+- **POC:** Not ported yet (the landing page is M3).
+- **Checked:** by reading the code.
+
+## In other repositories
+
+### 11. `@cznethub/cznet-vue-core` 0.4.0 declares Vuetify twice
+
+- **Where:** `cznethub/cznet-vue-core`, `package.json`.
+- **Issue:** The published 0.4.0 lists `vuetify ^3.9.0` as a peer dependency and `vuetify ^4.1.5` as a
+  dependency. A consumer on Vuetify 3 gets a second, nested Vuetify 4 that the library's own bundle imports.
+  The `develop` source lists only a peer `^3.13.7`, so the published package does not match it. There are no git
+  tags or release workflow linking a version to a commit.
+- **Status:** Worked around in the POC.
+- **POC:** `package.json` has an `overrides` entry that makes the library use the app's Vuetify.
+- **Checked:** by installing the package in a scratch directory and in this repository.
