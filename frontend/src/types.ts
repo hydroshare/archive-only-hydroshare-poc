@@ -44,6 +44,11 @@ export interface IResult {
   _paginationToken: string
 }
 
+/** One item of the `/api/typeahead` response. */
+export interface ITypeaheadItem {
+  highlights?: IResult['highlights']
+}
+
 export interface IHint {
   type: EnumHistoryTypes
   key: string
