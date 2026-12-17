@@ -1,3 +1,5 @@
+import { IntersectionObserverStub } from './intersection'
+
 // jsdom does not implement these browser APIs, which Vuetify components use.
 class ResizeObserverStub {
   observe() {}
@@ -6,6 +8,8 @@ class ResizeObserverStub {
 }
 
 globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver
+globalThis.IntersectionObserver ??=
+  IntersectionObserverStub as unknown as typeof IntersectionObserver
 
 // Vuetify's overlay positioning reads window.visualViewport.
 globalThis.visualViewport ??= {

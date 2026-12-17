@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { EnumHistoryTypes } from '../src/types'
-import { clampRange, formatDate, getQueryString, highlightParts } from '../src/util'
+import {
+  clampRange,
+  formatDate,
+  getHits,
+  getQueryString,
+  highlightParts,
+  htmlToText,
+  markHits,
+} from '../src/util'
 
 describe('getQueryString', () => {
   it('serializes primitive values', () => {
@@ -112,5 +120,83 @@ describe('highlightParts', () => {
   it('never turns text into markup', () => {
     const parts = highlightParts('<img src=x onerror=alert(1)>', 'img')
     expect(parts.map((part) => part.text).join('')).toBe('<img src=x onerror=alert(1)>')
+  })
+})
+
+describe('htmlToText', () => {
+  it('returns plain text unchanged', () => {
+    expect(htmlToText('Streamflow data')).toBe('Streamflow data')
+  })
+
+  it('removes tags and keeps their text', () => {
+    expect(htmlToText('Water <b>quality</b> data')).toBe('Water quality data')
+  })
+
+  it('decodes entities once, so an escaped tag stays text', () => {
+    expect(htmlToText('&lt;img src=x&gt; &amp; more')).toBe('<img src=x> & more')
+  })
+
+  it('drops a tag that could run code', () => {
+    expect(htmlToText('<img src=x onerror=alert(1)>')).toBe('')
+    expect(htmlToText('before<script>alert(1)</script>after')).toBe('beforealert(1)after')
+  })
+})
+
+describe('markHits', () => {
+  it('marks every occurrence of a hit', () => {
+    expect(markHits('snow water snow', ['snow'])).toEqual([
+      { text: 'snow', mark: true },
+      { text: ' water ', mark: false },
+      { text: 'snow', mark: true },
+    ])
+  })
+
+  it('marks several hits and merges overlapping ones', () => {
+    expect(markHits('snow pack', ['snow', 'snow pack'])).toEqual([
+      { text: 'snow pack', mark: true },
+    ])
+    expect(markHits('abcd', ['ab', 'bc'])).toEqual([
+      { text: 'abc', mark: true },
+      { text: 'd', mark: false },
+    ])
+  })
+
+  it('returns the text unchanged without hits', () => {
+    expect(markHits('snow', [])).toEqual([{ text: 'snow', mark: false }])
+    expect(markHits('snow', [''])).toEqual([{ text: 'snow', mark: false }])
+    expect(markHits('snow', ['rain'])).toEqual([{ text: 'snow', mark: false }])
+  })
+
+  it('is case sensitive and treats a hit as text, not a pattern', () => {
+    expect(markHits('Snow', ['snow'])).toEqual([{ text: 'Snow', mark: false }])
+    expect(markHits('a.c abc', ['a.c'])).toEqual([
+      { text: 'a.c', mark: true },
+      { text: ' abc', mark: false },
+    ])
+  })
+
+  it('returns no parts for empty text', () => {
+    expect(markHits('', ['snow'])).toEqual([])
+  })
+})
+
+describe('getHits', () => {
+  const highlights = [
+    {
+      path: 'name',
+      score: 1,
+      texts: [
+        { type: 'hit', value: 'water' },
+        { type: 'text', value: 'x' },
+      ],
+    },
+    { path: 'creator.name', score: 1, texts: [{ type: 'hit', value: 'Smith' }] },
+    { path: 'description', score: 1, texts: [{ type: 'hit', value: 'snow' }] },
+  ]
+
+  it('returns the hit texts of the given paths only', () => {
+    expect(getHits(highlights, ['name'])).toEqual(['water'])
+    expect(getHits(highlights, ['creator', 'creator.name'])).toEqual(['Smith'])
+    expect(getHits(highlights, ['keywords'])).toEqual([])
   })
 })

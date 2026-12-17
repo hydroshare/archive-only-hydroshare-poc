@@ -125,9 +125,46 @@ what the POC does and whether it deliberately differs from the original.
 - **POC:** The subscription is closed when the component is unmounted.
 - **Checked:** by reading the code.
 
+### 11. Sorting by relevance is shown as ascending
+
+- **Where:** `components/search-results/cd.search-results.vue` (`sortOptions`) and
+  `hs_rest_api/discovery_atlas.py` (`SearchQuery`, the `relevance` sort).
+- **Issue:** Choosing Relevance sets `order=asc`, like the other sorts. The API sets no sort for relevance, so
+  Atlas returns the most relevant results first whatever the order is, which is descending. The URL and the
+  page's state say ascending, which is not what the results do.
+- **Status:** Fixed in the POC.
+- **POC:** Relevance defaults to `desc`, so the URL and the results agree. The service still ignores `order`
+  for relevance.
+- **Checked:** by reading the code.
+
+### 12. Results are rendered as HTML (stored XSS)
+
+- **Where:** `components/search-results/cd.search-results.vue` (`highlight`, `highlightCreators`, and the
+  `v-html` bindings for the title, first author, authors, contributors and abstract).
+- **Issue:** `highlight` sets the field as `innerHTML` of a new element, reads its `textContent`, wraps the
+  hits in `<mark>` and the page inserts the result with `v-html`. Reading `innerHTML` parses the field as HTML
+  (an `<img onerror>` runs even on a detached element), and `textContent` turns escaped text such as
+  `&lt;img ...&gt;` back into real markup, which `v-html` then renders. Nothing sanitizes it. Resource owners
+  write these fields, so their markup runs in the browser of anyone whose search lists the resource.
+- **Status:** Fixed in the POC.
+- **POC:** `htmlToText` parses the field with `DOMParser`, which does not run anything, and keeps only its text.
+  `HighlightedText` renders that text with the hits in `<mark>` elements and no `v-html`. The tests check that
+  an escaped or raw tag in a title, author or abstract creates no element.
+- **Checked:** by reading the code. Not tried against a live deployment.
+
+### 13. The expanded row puts a `td` inside a `div`
+
+- **Where:** `components/search-results/cd.search-results.vue` (the `expanded-row` slot,
+  `<div class="d-table-row"><td ...>`).
+- **Issue:** Vuetify renders the slot inside a `tr`, so the content should be a `td`. The page wraps the `td`
+  in a `div` styled as a table row, which is invalid HTML. Vue's template compiler warns about it.
+- **Status:** Fixed in the POC.
+- **POC:** The slot is a `td` with `colspan="6"`.
+- **Checked:** by the compiler warning when running the tests.
+
 ## Application shell and theme
 
-### 11. Fonts and icons are loaded from a CDN, at a different version than the bundled one
+### 14. Fonts and icons are loaded from a CDN, at a different version than the bundled one
 
 - **Where:** `App.vue` (in the template, two `<link>` tags).
 - **Issue:** The app links the Google Fonts Roboto stylesheet and `@mdi/font@6.x` from jsDelivr, while
@@ -137,7 +174,7 @@ what the POC does and whether it deliberately differs from the original.
 - **POC:** Not ported. Icons come from the bundled `@mdi/font`.
 - **Checked:** by reading the code.
 
-### 12. The light theme `surface` color is missing its `#`
+### 15. The light theme `surface` color is missing its `#`
 
 - **Where:** `modules/vuetify.ts` (`surface: "FFF"`).
 - **Issue:** Vuetify expects a CSS color, so `FFF` is not valid.
@@ -145,7 +182,7 @@ what the POC does and whether it deliberately differs from the original.
 - **POC:** Uses `#ffffff`.
 - **Checked:** by reading the code.
 
-### 13. The footer support email link does not interpolate
+### 16. The footer support email link does not interpolate
 
 - **Where:** `components/base/cd.footer.vue` (`<a href="mailto:{{$t('footer.supportEmail')}}">`).
 - **Issue:** Vue 3 does not interpolate `{{ }}` inside attributes, so the link is literally that text. It
@@ -156,7 +193,7 @@ what the POC does and whether it deliberately differs from the original.
 
 ## Landing page branch (not part of search)
 
-### 14. `sizeToBytes` mixes decimal and binary units
+### 17. `sizeToBytes` mixes decimal and binary units
 
 - **Where:** `util.ts` on `6016-dedicated-landing-page` (`sizeToBytes`).
 - **Issue:** `kb = 1000` but `mb = 1024 * kb`, `gb = 1024 * mb` and `tb = 1024 * gb`, so "MB" is 1,024,000
@@ -167,7 +204,7 @@ what the POC does and whether it deliberately differs from the original.
 
 ## In other repositories
 
-### 15. `@cznethub/cznet-vue-core` 0.4.0 declares Vuetify twice
+### 18. `@cznethub/cznet-vue-core` 0.4.0 declares Vuetify twice
 
 - **Where:** `cznethub/cznet-vue-core`, `package.json`.
 - **Issue:** The published 0.4.0 lists `vuetify ^3.9.0` as a peer dependency and `vuetify ^4.1.5` as a

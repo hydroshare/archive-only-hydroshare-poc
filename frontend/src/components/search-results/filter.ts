@@ -138,6 +138,21 @@ export class Filter {
     this.disable()
   }
 
+  /** The value as text for a chip: a range as "2010 to 2020", a select as its option labels. */
+  getDisplayValue(): string {
+    const value = this.value
+    if (this.type === EnumFilterTypes.RANGE && Array.isArray(value)) {
+      return `${value[0]} to ${value[1]}`
+    }
+    if (Array.isArray(value)) {
+      const labels = (value as string[]).map(
+        (v) => this.options?.find((option) => option.value === v)?.label ?? v,
+      )
+      return labels.join(', ')
+    }
+    return value ?? ''
+  }
+
   /** The parameters of the search API request. Empty when the filter is off. */
   getQueryParams(): Record<string, FilterValue | number> {
     if (!this.isEnabled || !this.value) {
@@ -184,4 +199,16 @@ export class Filter {
       this.value = param as string
     }
   }
+}
+
+/** The filters of the search page. */
+export interface ISearchFilters {
+  availability: Filter
+  contentType: Filter
+  dataCoverage: Filter
+  creationDate: Filter
+  publicationYear: Filter
+  subject: Filter
+  creatorName: Filter
+  fundingFunderName: Filter
 }

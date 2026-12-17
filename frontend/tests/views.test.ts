@@ -1,6 +1,6 @@
 import { Notifications } from '@cznethub/cznet-vue-core'
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
 import App from '../src/App.vue'
 import { configKey } from '../src/config'
@@ -39,10 +39,16 @@ describe('views', () => {
     expect(wrapper.find('h1').text()).toBe('Welcome to Test App')
   })
 
-  it('renders the search placeholder', async () => {
+  it('renders the search page', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => [] } as Response),
+    )
     const { wrapper } = await mountAt('/search/')
-    expect(wrapper.find('h1').text()).toBe('Search')
+    await flushPromises()
+    expect(wrapper.find('main').text()).toContain('Discover')
     expect(wrapper.find('header').text()).toContain('Test App')
+    vi.unstubAllGlobals()
   })
 
   it('renders the resource id on the resource placeholder', async () => {

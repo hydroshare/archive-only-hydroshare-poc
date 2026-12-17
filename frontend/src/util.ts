@@ -1,7 +1,7 @@
 // Ported from the HydroShare repository (https://github.com/hydroshare/hydroshare):
 // discovery-atlas/frontend/src/util.ts, develop 134c856b6 and 6016-dedicated-landing-page e8fd8d6db.
 
-import type { ISearchParams, ITypeaheadParams } from './types'
+import type { IResult, ISearchParams, ITypeaheadParams } from './types'
 
 type QueryParams = ISearchParams | ITypeaheadParams | Record<string, string>
 
@@ -66,4 +66,56 @@ export function highlightParts(title: string, match: string | null): IHighlightP
     { text: match, bold: true },
     { text: title.slice(index + match.length), bold: false },
   ].filter((part) => part.text)
+}
+
+/** The text of an HTML fragment. The fragment is parsed without running anything in it. */
+export function htmlToText(html: string): string {
+  return new DOMParser().parseFromString(html, 'text/html').body.textContent ?? ''
+}
+
+export interface IMarkPart {
+  text: string
+  mark: boolean
+}
+
+/** Splits `text` so that every occurrence of any of the `hits` (case sensitive) is marked. */
+export function markHits(text: string, hits: string[]): IMarkPart[] {
+  const ranges: [number, number][] = []
+  for (const hit of new Set(hits)) {
+    if (!hit) {
+      continue
+    }
+    for (let i = text.indexOf(hit); i >= 0; i = text.indexOf(hit, i + hit.length)) {
+      ranges.push([i, i + hit.length])
+    }
+  }
+
+  // Merge overlapping occurrences.
+  ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1])
+  const merged: [number, number][] = []
+  for (const [start, end] of ranges) {
+    const last = merged[merged.length - 1]
+    if (last && start <= last[1]) {
+      last[1] = Math.max(last[1], end)
+    } else {
+      merged.push([start, end])
+    }
+  }
+
+  const parts: IMarkPart[] = []
+  let position = 0
+  for (const [start, end] of merged) {
+    parts.push({ text: text.slice(position, start), mark: false })
+    parts.push({ text: text.slice(start, end), mark: true })
+    position = end
+  }
+  parts.push({ text: text.slice(position), mark: false })
+  return parts.filter((part) => part.text)
+}
+
+/** The hit texts of the highlights whose path is one of `paths`. */
+export function getHits(highlights: IResult['highlights'], paths: string[]): string[] {
+  return highlights
+    .filter((highlight) => paths.includes(highlight.path))
+    .flatMap((highlight) => highlight.texts.filter((t) => t.type === 'hit').map((t) => t.value))
 }

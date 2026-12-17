@@ -228,3 +228,24 @@ describe('Filter.clear', () => {
     expect(filter.isEnabled).toBe(false)
   })
 })
+
+describe('Filter.getDisplayValue', () => {
+  it('shows a range as two years', () => {
+    const filter = rangeFilter()
+    filter.value = [2015, 2020]
+    expect(filter.getDisplayValue()).toBe('2015 to 2020')
+  })
+
+  it('shows the labels of the chosen options, and an unknown value as it is', () => {
+    const filter = multipleFilter()
+    filter.value = ['Published', 'Other']
+    expect(filter.getDisplayValue()).toBe('Published, Other')
+  })
+
+  it('shows text as it is, and nothing for no value', () => {
+    const filter = stringFilter()
+    expect(filter.getDisplayValue()).toBe('')
+    filter.value = 'snow'
+    expect(filter.getDisplayValue()).toBe('snow')
+  })
+})
