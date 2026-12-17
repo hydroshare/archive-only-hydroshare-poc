@@ -162,9 +162,55 @@ what the POC does and whether it deliberately differs from the original.
 - **POC:** The slot is a `td` with `colspan="6"`.
 - **Checked:** by the compiler warning when running the tests.
 
+### 14. The map reads `type`, but the metadata has `@type`
+
+- **Where:** `components/search-results/cd.spatial-coverage-map.vue` (`feature["type"]`), and
+  `hs_cloudnative_schemas/schema/base.py` (`GeoShape` and `GeoCoordinates`, `alias="@type"`).
+- **Issue:** The map decides whether to draw a point or a box from `feature["type"]`. The metadata is written
+  with `by_alias=True`, so the key is `@type`. If the indexed documents keep `@type`, `type` is undefined and
+  nothing is drawn.
+- **Status:** Worked around in the POC.
+- **POC:** `parseSpatialCoverage` reads `@type` and falls back to `type`. The key inside `spatialCoverage.geo`
+  is what tells a point (`GeoCoordinates`) from a box (`GeoShape`). The programmer reports that the documents
+  have drifted: the schema now writes `@type`, but many existing documents still have `type`, so both are
+  handled. Two seed documents now have a spatial coverage, written with `@type`.
+- **Checked:** by reading the code, and the programmer's knowledge of the indexed documents. Not checked
+  against beta data.
+
+### 15. The map is never removed
+
+- **Where:** `components/search-results/cd.spatial-coverage-map.vue`.
+- **Issue:** The component creates a Leaflet map when it is shown and never calls `map.remove()`. Each time a
+  result is expanded, the old map keeps its tile layers, controls and event listeners after the row closes.
+- **Status:** Fixed in the POC.
+- **POC:** The map is removed when the component is unmounted.
+- **Checked:** by reading the code.
+
+### 16. The satellite layer uses Google's tile servers directly
+
+- **Where:** `components/search-results/cd.spatial-coverage-map.vue`
+  (`https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}`).
+- **Issue:** This is an unofficial Google Maps tile address, used without the Maps API. Google's terms do not
+  allow that. Every visitor who opens a map also sends their address to Google and to OpenStreetMap.
+- **Status:** Ported as is.
+- **POC:** Same as the original, with the same layers. Kept for now while the POC is private, and recorded as a
+  follow-up in the tech design. It needs a decision later: drop it, or use a provider that allows direct tile
+  use.
+- **Checked:** by reading the code. Not checked against Google's current terms.
+
+### 17. The box values are named for the wrong corners
+
+- **Where:** `components/search-results/cd.spatial-coverage-map.vue` (`drawInitialShape`).
+- **Issue:** The box is read as `north east south west`, but the extraction writes `south west north east`
+  (`hs_extract/.../hs_cn_extraction.py`). The two corners are used as latitude and longitude pairs, so the
+  rectangle is still right, but the names are wrong.
+- **Status:** Fixed in the POC.
+- **POC:** The box is read as two corners, and its documentation gives the order the extraction writes.
+- **Checked:** by reading the code.
+
 ## Application shell and theme
 
-### 14. Fonts and icons are loaded from a CDN, at a different version than the bundled one
+### 18. Fonts and icons are loaded from a CDN, at a different version than the bundled one
 
 - **Where:** `App.vue` (in the template, two `<link>` tags).
 - **Issue:** The app links the Google Fonts Roboto stylesheet and `@mdi/font@6.x` from jsDelivr, while
@@ -174,7 +220,7 @@ what the POC does and whether it deliberately differs from the original.
 - **POC:** Not ported. Icons come from the bundled `@mdi/font`.
 - **Checked:** by reading the code.
 
-### 15. The light theme `surface` color is missing its `#`
+### 19. The light theme `surface` color is missing its `#`
 
 - **Where:** `modules/vuetify.ts` (`surface: "FFF"`).
 - **Issue:** Vuetify expects a CSS color, so `FFF` is not valid.
@@ -182,7 +228,7 @@ what the POC does and whether it deliberately differs from the original.
 - **POC:** Uses `#ffffff`.
 - **Checked:** by reading the code.
 
-### 16. The footer support email link does not interpolate
+### 20. The footer support email link does not interpolate
 
 - **Where:** `components/base/cd.footer.vue` (`<a href="mailto:{{$t('footer.supportEmail')}}">`).
 - **Issue:** Vue 3 does not interpolate `{{ }}` inside attributes, so the link is literally that text. It
@@ -193,7 +239,7 @@ what the POC does and whether it deliberately differs from the original.
 
 ## Landing page branch (not part of search)
 
-### 17. `sizeToBytes` mixes decimal and binary units
+### 21. `sizeToBytes` mixes decimal and binary units
 
 - **Where:** `util.ts` on `6016-dedicated-landing-page` (`sizeToBytes`).
 - **Issue:** `kb = 1000` but `mb = 1024 * kb`, `gb = 1024 * mb` and `tb = 1024 * gb`, so "MB" is 1,024,000
@@ -204,7 +250,7 @@ what the POC does and whether it deliberately differs from the original.
 
 ## In other repositories
 
-### 18. `@cznethub/cznet-vue-core` 0.4.0 declares Vuetify twice
+### 22. `@cznethub/cznet-vue-core` 0.4.0 declares Vuetify twice
 
 - **Where:** `cznethub/cznet-vue-core`, `package.json`.
 - **Issue:** The published 0.4.0 lists `vuetify ^3.9.0` as a peer dependency and `vuetify ^4.1.5` as a

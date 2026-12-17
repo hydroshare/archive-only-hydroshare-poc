@@ -75,7 +75,14 @@
     "startDate": "2000-01-01T00:00:00",
     "endDate": "2010-12-31T00:00:00"
   },
-  "spatialCoverage": null,
+  "spatialCoverage": {
+    "@type": "Place",
+    "name": "Colorado River Basin",
+    "geo": {
+      "@type": "GeoShape",
+      "box": "35.0 -114.5 43.0 -105.5"
+    }
+  },
   "hasPart": [],
   "isPartOf": [],
   "relation": [],

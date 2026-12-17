@@ -248,6 +248,10 @@
                           <!-- NUMBER OF VIEWS -->
                           <p v-if="item.views"><b>Views</b>: {{ item.views }}</p>
                         </div>
+
+                        <div v-if="item.spatialCoverage" class="mb-4">
+                          <spatial-coverage-map :feature="item.spatialCoverage" />
+                        </div>
                       </div>
                     </v-card-text>
                   </v-card>
@@ -305,6 +309,7 @@ import type { Filter, ISearchFilters } from './filter'
 import { createSearchFilters } from './search-filters'
 import HighlightedText from './highlighted-text.vue'
 import SearchSidebar from './search-sidebar.vue'
+import SpatialCoverageMap from './spatial-coverage-map.vue'
 
 interface SortOption {
   key: string

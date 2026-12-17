@@ -54,7 +54,15 @@
     }
   ],
   "temporalCoverage": null,
-  "spatialCoverage": null,
+  "spatialCoverage": {
+    "@type": "Place",
+    "name": "Mount Rainier",
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 46.8523,
+      "longitude": -121.7603
+    }
+  },
   "hasPart": [],
   "isPartOf": [],
   "relation": [],

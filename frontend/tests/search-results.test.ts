@@ -208,6 +208,35 @@ describe('the results', () => {
   })
 })
 
+describe('the spatial coverage', () => {
+  const coverage = {
+    '@type': 'Place',
+    geo: { '@type': 'GeoShape', box: '35.0 -114.5 43.0 -105.5' },
+  }
+
+  it('shows a map when a result with a spatial coverage is expanded', async () => {
+    respondWith([raw('a1', { spatialCoverage: coverage })])
+    const page = await mountAt('/search/?q=x')
+    expect(page.find('[aria-label="Contains Spatial Coverage"]').exists()).toBe(true)
+    expect(page.find('.leaflet-container').exists()).toBe(false)
+
+    await page.find('tbody tr.v-data-table__tr button').trigger('click')
+    await flushPromises()
+
+    expect(page.find('.leaflet-container').exists()).toBe(true)
+  })
+
+  it('shows no map and no icon for a result without a spatial coverage', async () => {
+    respondWith([raw('a1')])
+    const page = await mountAt('/search/?q=x')
+    await page.find('tbody tr.v-data-table__tr button').trigger('click')
+    await flushPromises()
+
+    expect(page.find('[aria-label="Contains Spatial Coverage"]').exists()).toBe(false)
+    expect(page.find('.leaflet-container').exists()).toBe(false)
+  })
+})
+
 describe('searching again', () => {
   it('shows a message and no results when the search fails', async () => {
     fetchMock.mockRejectedValue(new TypeError('network'))
