@@ -23,7 +23,7 @@
     "leaflet.fullscreen": "^5.3.3",
     "rxjs": "^7.8.2",
     "vue": "^3.5.46",
-    "vue-router": "^5.5.1",
+    "vue-router": "^5.7.1",
     "vuetify": "~3.13.8"
   },
   "devDependencies": {
