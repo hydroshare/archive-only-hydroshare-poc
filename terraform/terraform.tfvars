@@ -7,7 +7,7 @@ invoker_members = ["user:cporter-borden@cuahsi.org"]
 public_access   = false
 
 # After pushing an image, replace it with the reference the build script prints (name@sha256:...).
-image = "us-central1-docker.pkg.dev/repository-only-hydroshare/slim-hs-poc/slim-hs-poc@sha256:5f82e7d9046bba97ab5ea7601d4840cc4c60ab0d3569e6e4efd27af00e3f9411"
+image = "us-central1-docker.pkg.dev/repository-only-hydroshare/slim-hs-poc/slim-hs-poc@sha256:d620170e186d15709faf09ab59b0fda4643015ac601d71c8dd4a78d6df628fad"
 
 min_instance_count = 0
 max_instance_count = 2

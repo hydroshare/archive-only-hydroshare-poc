@@ -401,6 +401,11 @@ These are deferred on purpose. Nothing here blocks the POC.
 - **Search response model.** `/api/search` and `/api/typeahead` return the raw Atlas result, as the Django
   endpoint does, so the OpenAPI spec has no response schema. Once the payload is projected (above), define a
   response model for it, serialize through it and document it in the spec.
+- **Satellite map layer.** The spatial coverage map's satellite layer uses Google's tile servers through an
+  unofficial address, as the existing Discover app does. Google's terms do not allow that, and visitors' addresses
+  go to Google and OpenStreetMap when a map is opened. Keep it while the POC is private, then drop it or use a
+  provider that allows direct tile use (see issue 16 in
+  [original-code-issues.md](../original-code-issues.md)).
 - **Caching.** Deferred. Options when it is needed: `Cache-Control` headers on search and typeahead responses,
   a short in-memory cache in the SPA's storage module for metadata files and listings (the POC reads live
   data, so TTLs must be short), `Cache-Control` metadata on the GCS objects (set by the application that

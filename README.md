@@ -40,3 +40,4 @@ Each copy is recorded here with the source repository and commit, and in a heade
 | `service/hs_discover_api/search_query.py` | `hs_rest_api/discovery_atlas.py` (query builder, search and typeahead pipelines) | `4529dc3c4` (develop) |
 | `docker/atlas-local/fuzzy_search.json` | `hs_discover/search_indexes/fuzzy_search.json` (copied unchanged) | `4529dc3c4` (develop) |
 | `docker/atlas-local/createIndex.js` | `hs_discover/search_indexes/createIndex.js` (adapted: paths, names, and it can be run again) | `4529dc3c4` (develop) |
+| The search page in `frontend/src/` (components, composables, types, helpers) and `frontend/public/img/` | `discovery-atlas/frontend/` (the Discover app's search components and models, rewritten as Vue 3 `<script setup>` components and composables, and its images). Each ported file names its source in a header comment | `134c856b6` (develop), `e8fd8d6db` (6016-dedicated-landing-page) |

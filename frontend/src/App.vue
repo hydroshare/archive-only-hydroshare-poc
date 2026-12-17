@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CzNotifications } from '@cznethub/cznet-vue-core'
 import { RouterLink, RouterView } from 'vue-router'
 import { useConfig } from './config'
 
@@ -6,16 +7,19 @@ const config = useConfig()
 </script>
 
 <template>
-  <header>
-    <strong>{{ config.appName }}</strong>
-    <nav>
-      <RouterLink to="/">Home</RouterLink>
-      <RouterLink to="/search/">Search</RouterLink>
-    </nav>
-  </header>
-  <main>
-    <RouterView />
-  </main>
+  <v-app>
+    <header>
+      <strong>{{ config.appName }}</strong>
+      <nav>
+        <RouterLink to="/">Home</RouterLink>
+        <RouterLink to="/search/">Search</RouterLink>
+      </nav>
+    </header>
+    <main>
+      <RouterView />
+    </main>
+    <CzNotifications />
+  </v-app>
 </template>
 
 <style>

@@ -6,13 +6,25 @@ requests get a 403.
 
 Deploys are manual. You build and push the image with a script, then run Terraform with the image digest.
 
+Which section do you need?
+
+- **A new project or environment:** [First-time setup](#first-time-setup-once), once.
+- **Every release:** [Regular deploy](#regular-deploy-every-release).
+- **Checking a deployed service:** [View or call the app through the proxy](#view-or-call-the-app-through-the-proxy).
+- **Occasional tasks:** [Rotate the Atlas password](#rotate-the-atlas-password),
+  [Making it public](#making-it-public), [Tear down](#tear-down).
+
 ## Requirements
 
 `gcloud`, `docker` and `terraform` (version constraint in `terraform/versions.tf`), and
 permission to manage the project. Owner on the project is the simplest for the POC. Otherwise you need
 roles to enable services, and to manage Cloud Run, Artifact Registry, service accounts and the state bucket.
 
-## One-time setup
+## First-time setup (once)
+
+Do these steps once, in order, for a new project or environment. They are not needed again for later releases.
+
+### 1. Accounts, APIs, state bucket and Docker
 
 1. Log in. Terraform and `gcloud` use two separate logins.
 
@@ -43,40 +55,7 @@ roles to enable services, and to manage Cloud Run, Artifact Registry, service ac
    gcloud auth configure-docker us-central1-docker.pkg.dev
    ```
 
-## First deploy
-
-The Artifact Registry repository is created by Terraform, so the first apply uses a placeholder image
-(already set as `image` in `terraform.tfvars`).
-
-```sh
-cd terraform
-terraform init
-terraform plan      # review it
-terraform apply
-cd ..
-```
-
-Then build and push the real image:
-
-```sh
-scripts/build-and-push.sh                  # or: scripts/build-and-push.sh --tag my-test
-```
-
-The script prints a line like `Image for Terraform: us-central1-docker.pkg.dev/.../slim-hs-poc@sha256:...`.
-Put that value in the `image` line of `terraform/terraform.tfvars`, then:
-
-```sh
-cd terraform
-terraform plan
-terraform apply
-```
-
-## Later deploys
-
-Build and push, copy the new image reference into `image` in `terraform.tfvars`, plan and apply. To change the app
-name, edit `app_name` in `terraform.tfvars` and apply.
-
-## Connect the service to Atlas
+### 2. Connect the service to Atlas
 
 The service reads the discovery collection from MongoDB Atlas and will not start without its connection URL.
 The URL is a secret: Terraform creates an empty Secret Manager secret (`atlas-connection-url`), and you add the
@@ -100,6 +79,7 @@ change is needed. If that list is ever restricted, add this service's egress add
 
    ```sh
    cd terraform
+   terraform init
    terraform apply -target=google_secret_manager_secret.atlas_connection_url
    cd ..
    ```
@@ -114,14 +94,67 @@ change is needed. If that list is ever restricted, add this service's egress add
    unset ATLAS_URL
    ```
 
-4. Build and push the image, put its reference in `terraform.tfvars`, then plan and apply as above. The apply gives
-   the runtime service account access to the secret and passes it to the service as `ATLAS_CONNECTION_URL`.
+### 3. First deploy
 
-5. Check readiness and a search through the proxy (next section). `/ready` returns 200 only if the service can
-   reach Atlas.
+The Artifact Registry repository is created by Terraform, so the first apply uses a placeholder image
+(already set as `image` in `terraform.tfvars`). It also gives the runtime service account access to the Atlas
+secret and passes it to the service as `ATLAS_CONNECTION_URL`.
 
-To rotate the password, add a new secret version with the same command and deploy a new revision (Cloud Run reads
-`latest` when a revision starts).
+```sh
+cd terraform
+terraform plan      # review it
+terraform apply
+cd ..
+```
+
+Now the repository exists. Follow [Regular deploy](#regular-deploy-every-release) once to put the real image on
+the service, and use the checks there (`/ready` returns 200 only if the service can reach Atlas).
+
+## Regular deploy (every release)
+
+Do this for every release. It needs no setup beyond [First-time setup](#first-time-setup-once).
+
+1. Commit your changes. The image tag defaults to the git SHA of `HEAD`, so commit first to make the tag match
+   the code. Run the checks:
+
+   ```sh
+   make test
+   make lint
+   make tf-check      # only if you changed Terraform
+   ```
+
+2. Build and push the image:
+
+   ```sh
+   scripts/build-and-push.sh                  # or: scripts/build-and-push.sh --tag my-test
+   ```
+
+   It prints a line like `Image for Terraform: us-central1-docker.pkg.dev/.../slim-hs-poc@sha256:...`.
+   (`--build-only` builds the image locally without pushing, and needs no GCP login.)
+
+3. Put that value in the `image` line of `terraform/terraform.tfvars`.
+
+4. Plan and apply. For a release that only changes the app, the plan should change only the Cloud Run service's
+   image.
+
+   ```sh
+   cd terraform
+   terraform plan      # review it
+   terraform apply
+   cd ..
+   ```
+
+5. Check the deployed service. In one terminal run `make proxy-app` and leave it running. In another:
+
+   ```sh
+   curl localhost:8081/ready                      # {"status":"ok"} only if Atlas can be reached
+   curl "localhost:8081/api/search?term=water"    # a smoke search
+   ```
+
+   Open `http://localhost:8081/` in a browser to look at the deployed website.
+
+To change a setting without a new image (for example `app_name`), edit `terraform.tfvars`, then plan and apply as in
+step 4. Skip the build.
 
 ## View or call the app through the proxy
 
@@ -148,6 +181,15 @@ curl "localhost:8081/api/search?term=water"
 
 The API documentation is at `http://localhost:8081/api/docs`.
 
+An anonymous request must be rejected while `public_access` is `false`:
+
+```sh
+curl -i "$(terraform -chdir=terraform output -raw service_url)/health"    # HTTP 403
+```
+
+To confirm a config change flows through, change `app_name` in `terraform.tfvars`, apply, and check
+`/config.json` again.
+
 ## Compare with the Django endpoint
 
 With the proxy running, compare the deployed service with the Django discovery endpoint. Both read the same Atlas
@@ -164,14 +206,11 @@ It reports the status, the results, their order and every field for each request
 differ. Data can change between the two calls, so run it again before treating a difference as a bug. The full
 post-deploy checklist is in [tests/manual-checklist.md](../tests/manual-checklist.md).
 
-An anonymous request must be rejected while `public_access` is `false`:
+## Rotate the Atlas password
 
-```sh
-curl -i "$(terraform -chdir=terraform output -raw service_url)/health"    # HTTP 403
-```
-
-To confirm a config change flows through, change `app_name` in `terraform.tfvars`, apply, and check
-`/config.json` again.
+Change the password of the read-only Atlas user, then add a new secret version with the same command as in
+[Connect the service to Atlas](#2-connect-the-service-to-atlas) (step 3), and deploy a new revision. Cloud Run reads
+`latest` when a revision starts, so a new revision picks up the new value.
 
 ## Making it public
 

@@ -26,6 +26,7 @@ Documents (read these before researching or planning):
 - Tech design: [.ai/docs/planning/project_tech_design.md](.ai/docs/planning/project_tech_design.md)
 - Discovery (options considered): [.ai/docs/planning/project_discovery.md](.ai/docs/planning/project_discovery.md)
 - Plans for individual issues: `.ai/docs/planning/<issue-number>-<short-title>.md`
+- Issues found in the original code: [.ai/docs/original-code-issues.md](.ai/docs/original-code-issues.md)
 
 Work is tracked as GitHub issues in `hydroshare/hydroshare` (for example
 https://github.com/hydroshare/hydroshare/issues/6577). Issues map to the milestones (M0 to M5) in the tech
@@ -67,7 +68,8 @@ tests/               service unit tests, manual test checklist
 - Commands are exposed through a root `Makefile` (thin wrappers, for example `make test`, `make lint`,
   `make tf-check`). Prefer `make` targets over raw commands once they exist.
 - Python: `uv` with `pyproject.toml` and a lockfile, `ruff` (lint and format), `pytest`, `mypy` or `pyright`.
-- Frontend: pinned Node LTS, committed lockfile, `eslint`, `prettier`, `vue-tsc`, `vitest`.
+- Frontend: pinned Node LTS, committed lockfile, `eslint`, `prettier`, `vue-tsc`, `vitest`. The shell's
+  default Node may be older than `.nvmrc`, so run `source ~/.nvm/nvm.sh && nvm use` first.
 - Terraform: `terraform fmt -check`, `validate`, `tflint`. Remote state in GCS. Committed non-secret
   `<env>.tfvars`.
 - Containers: multi-stage, slim pinned base, non-root.
@@ -136,3 +138,15 @@ Ask first, or never do:
   and in the README.
 - Keep SPA storage access in one module so it can later move to presigned URLs.
 - Prefer small, focused changes that match the existing code style.
+- **Record problems in the original code.** When porting from the Django repository you will find bugs,
+  oversights and surprising behavior. Add each to
+  [.ai/docs/original-code-issues.md](.ai/docs/original-code-issues.md) (what, where with file and commit,
+  what the POC does, and how it was checked), so the fixes can be brought back to HydroShare. Do this even
+  when the POC does not fix it. Changing behavior relative to the original is a decision for the programmer:
+  describe it and get approval first, as with any change outside the plan.
+- **Check a claim before using it as a reason.** Do not justify a change with an assumption about the data or
+  the original code (for example that a field might be missing). Look at the code, the seed data or the
+  service output first, and say when something was not verified.
+- **Frontend dependency notes.** `@cznethub/cznet-vue-core` is pinned and `package.json` has an `overrides`
+  entry so it uses the app's Vuetify (the published package also depends on Vuetify 4). Keep both. The library
+  resolves Vuetify components by name, so Vuetify registers all components globally.
