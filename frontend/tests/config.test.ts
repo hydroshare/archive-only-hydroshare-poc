@@ -16,6 +16,20 @@ describe('loadConfig', () => {
     expect(fetchFn).toHaveBeenCalledWith('/config.json')
   })
 
+  it('returns the storage settings when the service sends them', async () => {
+    const storage = {
+      endpointUrl: 'https://storage.googleapis.com',
+      bucketResource: 'res',
+      bucketPublished: 'pub',
+      accessKeyId: 'id',
+      secretAccessKey: 'secret',
+    }
+    await expect(loadConfig(fakeFetch({ appName: 'Test App', storage }))).resolves.toEqual({
+      appName: 'Test App',
+      storage,
+    })
+  })
+
   it('rejects on a non-OK response', async () => {
     await expect(loadConfig(fakeFetch({}, { ok: false, status: 500 }))).rejects.toThrow('HTTP 500')
   })

@@ -64,3 +64,19 @@ variable "docs_enabled" {
   type        = bool
   default     = true
 }
+
+variable "storage_bucket_resource" {
+  description = "Name of the existing bucket for non-published resources, which the landing page reads (STORAGE_BUCKET_RESOURCE). It lives in another project."
+  type        = string
+}
+
+variable "storage_bucket_published" {
+  description = "Name of the existing bucket for published resources (STORAGE_BUCKET_PUBLISHED)."
+  type        = string
+}
+
+variable "storage_endpoint_url" {
+  description = "S3-compatible endpoint the browser reads the buckets through (STORAGE_ENDPOINT_URL)."
+  type        = string
+  default     = "https://storage.googleapis.com"
+}

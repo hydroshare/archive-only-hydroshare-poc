@@ -47,6 +47,32 @@ resource "google_cloud_run_v2_service" "app" {
         value = tostring(var.docs_enabled)
       }
 
+      # The storage key is public by design (see storage.tf), so it is a plain value, not a secret.
+      env {
+        name  = "STORAGE_ENDPOINT_URL"
+        value = var.storage_endpoint_url
+      }
+
+      env {
+        name  = "STORAGE_BUCKET_RESOURCE"
+        value = var.storage_bucket_resource
+      }
+
+      env {
+        name  = "STORAGE_BUCKET_PUBLISHED"
+        value = var.storage_bucket_published
+      }
+
+      env {
+        name  = "STORAGE_ACCESS_KEY_ID"
+        value = google_storage_hmac_key.storage_reader.access_id
+      }
+
+      env {
+        name  = "STORAGE_SECRET_ACCESS_KEY"
+        value = google_storage_hmac_key.storage_reader.secret
+      }
+
       env {
         name = "ATLAS_CONNECTION_URL"
         value_source {

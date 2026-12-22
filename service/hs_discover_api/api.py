@@ -60,7 +60,7 @@ def create_api_app(settings: Settings, discovery: Discovery) -> FastAPI:
         return JSONResponse({"status": "ok"})
 
     @app.get("/config.json")
-    def config() -> dict[str, str]:
+    def config() -> dict[str, Any]:
         return settings.public_config()
 
     @app.get(

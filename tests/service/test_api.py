@@ -4,6 +4,7 @@ import pytest
 from bson import ObjectId
 from conftest import MockDiscovery
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
 from hs_discover_api.api import create_api_app
 from hs_discover_api.config import Settings
@@ -78,6 +79,19 @@ def test_config_json_contains_only_public_config(client: TestClient) -> None:
     response = client.get("/config.json")
     assert response.status_code == 200
     assert response.json() == {"appName": "Test App"}
+
+
+def test_config_json_includes_storage_but_not_the_atlas_url(discovery: MockDiscovery) -> None:
+    settings = Settings(
+        atlas_connection_url=SecretStr("mongodb://u:atlas-secret@host/"),
+        storage_bucket_resource="res-bucket",
+        storage_bucket_published="pub-bucket",
+        storage_access_key_id="GOOG1EKEY",
+        storage_secret_access_key=SecretStr("hmac-secret"),
+    )
+    response = TestClient(create_api_app(settings, discovery)).get("/config.json")
+    assert response.json()["storage"]["bucketPublished"] == "pub-bucket"
+    assert "atlas-secret" not in response.text
 
 
 def test_search_returns_the_results(client: TestClient, discovery: MockDiscovery) -> None:

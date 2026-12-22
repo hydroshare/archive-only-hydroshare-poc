@@ -16,3 +16,7 @@ max_instance_count = 2
 atlas_db_name    = "hydrosharebeta"
 atlas_collection = "discovery"
 docs_enabled     = true
+
+# The existing buckets the landing page reads (in the beta project, created by platform-recipes).
+storage_bucket_resource  = "hydroshare-sandbox-dev-cloud-native-resource"
+storage_bucket_published = "hydroshare-sandbox-dev-cloud-native-published"
