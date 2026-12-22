@@ -40,6 +40,28 @@ headers, which needs the `platform-recipes` CORS header change (the headers `Aut
 `x-amz-content-sha256`, `x-amz-user-agent`, `amz-sdk-invocation-id`, `amz-sdk-request` added to the bucket rule's
 `response_header`, which also affects prod). Nothing is decided in that case.
 
+### Spike result (2026-12-22, dev buckets, Node with the SDK; passed)
+
+- Pre-signed `GetObject` and `ListObjectsV2` URLs from the HMAC key return 200 with a plain GET. The URLs carry
+  the query parameters `X-Amz-*` and `x-id`, and no checksum parameters.
+- Responses carry `Access-Control-Allow-Origin: *` and an `OPTIONS` preflight answers 200 with
+  `GET,HEAD,POST,PUT,DELETE`, so the existing bucket CORS rule is enough. No `platform-recipes` change is needed.
+  A plain GET with no custom request headers needs no preflight. Confirmed from Node only. The first run in a real
+  browser (the landing page) is the final check.
+- IAM scope works. With the key, `<id>/.hsjsonld/dataset_metadata.json` is readable (200), and a content file
+  under `data/contents/`, `bagit.txt`, `readme.txt` and `.hsmetadata/*.json` all return 403 `AccessDenied`.
+- A missing object returns 404 `NoSuchKey` (not 403) in both buckets, so the bucket fallback treats 404 as a miss.
+  Only 404 is a miss. Anything else is an error.
+- The condition grammar for `resource.name` has no `contains` or `matches`, so the binding uses `startsWith` and
+  `endsWith` (see `terraform/storage.tf`).
+- List responses are S3 XML (`Key`, `Size`, `CommonPrefixes`, `IsTruncated`, `NextContinuationToken`). With
+  `MaxKeys=1` the continuation token is present, so pagination works as planned.
+- Data findings from the dev buckets: a resource can have no `data/contents/` at all (the sample resource
+  `582060f0...` has only bag files and metadata), and a resource can have no `.hsjsonld/dataset_metadata.json`
+  (`01eee7ee...` has content files but no metadata file). The page must show "not available" for the second case
+  and an empty file list for the first. Resource `f806a39e...` is in the published bucket (status `Published`,
+  10 files) and not in the resource bucket (404), which exercises the published-first order.
+
 ## Decisions (agreed in research)
 
 | Item | Decision |
@@ -277,6 +299,12 @@ ask before committing.
   design's service-side presigning replaces it, and `storage.ts` is the seam.
 - **Local storage.** A containerized store with seed metadata would avoid pointing local development at dev.
 - **Relation labels.** The version alerts match display text and may need a stable key from the file.
+- **`@cznethub/cznet-vue-core` develop.** The published 0.4.0 is enough for the read-only page (checked: with
+  `isReadOnly` and no handler props the explorer shows a plain tree and no menu). `develop` adds `customActions`,
+  `downloadZipped` and `downloadArchive`, which matter only if downloads or a get-file-URL action come back. If
+  that needs an unreleased build, the option is a vendored `npm pack` tarball in `frontend/vendor/` pinned to a
+  commit (the Docker build and CI copy only `frontend/`, so a `file:../..` link does not work, and the package
+  has no `prepare` script for a git dependency).
 
 ## Deviations from the design
 
