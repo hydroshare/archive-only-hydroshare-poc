@@ -1,10 +1,14 @@
 .PHONY: help setup test test-service test-frontend lint lint-service lint-frontend fmt tf-check \
-	local-dev local-service local-frontend local-atlas local-atlas-index local-atlas-seed compare \
-	build up down proxy-app
+        local-dev local-service local-frontend local-atlas local-atlas-index local-atlas-seed \
+        local-storage compare \
+        build up down proxy-app
 
-# The local Atlas container (docker-compose.yml). local-dev points the service at it whatever .env says.
+# The local Atlas container and the local store (docker-compose.yml). local-dev points the service
+# at them whatever .env says. The store's key is a throwaway local credential.
 LOCAL_ATLAS_URL = mongodb://user:pass@localhost:27018/?directConnection=true
-
+LOCAL_STORAGE_ENV = STORAGE_ENDPOINT_URL=http://localhost:8333 STORAGE_BUCKET_RESOURCE=local-resource \
+        STORAGE_BUCKET_PUBLISHED=local-published STORAGE_ACCESS_KEY_ID=local-access-key \
+        STORAGE_SECRET_ACCESS_KEY=local-secret-key
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
 
@@ -42,10 +46,11 @@ tf-check: ## terraform fmt -check and validate (no backend, no credentials)
 	terraform -chdir=terraform init -backend=false -input=false
 	terraform -chdir=terraform validate
 
-local-dev: ## Start local Atlas (index and sample data), then the API (:8080) and frontend (Vite) together
+local-dev: ## Start the local Atlas and store (sample data), then the API (:8080) and frontend (Vite) together
 	$(MAKE) local-atlas
+	$(MAKE) local-storage
 	ATLAS_CONNECTION_URL='$(LOCAL_ATLAS_URL)' ATLAS_DB_NAME=hydrosharebeta ATLAS_COLLECTION=discovery \
-		$(MAKE) -j2 local-service local-frontend
+		$(LOCAL_STORAGE_ENV) $(MAKE) -j2 local-service local-frontend
 
 local-service: ## Run the service locally with reload on :8080
 	uv run uvicorn hs_discover_api.main:create_api_only_app --factory --app-dir service --reload --port 8080
@@ -61,8 +66,12 @@ local-atlas: ## Start the local Atlas container, create the search index and loa
 local-atlas-index: ## Create the fuzzy_search index in the local Atlas container
 	docker compose exec -T mongodb mongosh "mongodb://user:pass@localhost:27017/?directConnection=true" --quiet /atlas-local/createIndex.js
 
-local-atlas-seed: ## Load docker/atlas-local/seed into the local Atlas container
+local-atlas-seed: ## Load docker/seed/resources into the local Atlas container
 	uv run python scripts/seed-local-atlas.py
+
+local-storage: ## Start the local store and load docker/seed/resources into its buckets
+	docker compose up -d storage
+	uv run python scripts/seed-local-storage.py
 
 build: ## Build the container image locally
 	docker build -f docker/Dockerfile -t slim-hs-poc:local .

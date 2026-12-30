@@ -68,7 +68,9 @@
   "relation": [],
   "additionalProperty": null,
   "associatedMedia": [],
-  "citation": [],
+  "citation": [
+    "Smith, A. (2024). Snowpack and water supply forecasts, HydroShare, http://www.hydroshare.org/resource/c3d4e5f60718293a4b5c6d7e8f90a1b2"
+  ],
   "sharing_status": null,
   "viewCount": 42,
   "additional_metadata": {},
@@ -83,13 +85,5 @@
     "discoverable": true,
     "published": false,
     "shareable": true
-  },
-  "_s3_filepath": "c3d4e5f60718293a4b5c6d7e8f90a1b2/.hsjsonld/dataset_metadata.json",
-  "first_creator": {
-    "@type": "Person",
-    "email": "alex.smith@example.com",
-    "identifier": null,
-    "affiliation": null,
-    "name": "Smith, Alex"
   }
 }

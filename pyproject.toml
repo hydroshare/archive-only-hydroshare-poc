@@ -20,7 +20,7 @@ pythonpath = ["service"]
 
 [tool.ruff]
 line-length = 100
-src = ["service", "tests"]
+src = ["service", "scripts", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

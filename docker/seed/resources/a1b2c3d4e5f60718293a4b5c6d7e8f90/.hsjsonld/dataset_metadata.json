@@ -80,12 +80,28 @@
     "name": "Colorado River Basin",
     "geo": {
       "@type": "GeoShape",
-      "box": "35.0 -114.5 43.0 -105.5"
+      "box": "43.0 -105.5 35.0 -114.5"
     }
   },
   "hasPart": [],
-  "isPartOf": [],
-  "relation": [],
+  "isPartOf": [
+    {
+      "@type": "CreativeWork",
+      "name": null,
+      "description": "Doe, J. (2024). Colorado River Basin water data collection, HydroShare",
+      "url": "http://www.hydroshare.org/resource/c011ec710a60718293a4b5c6d7e8f9a1",
+      "associatedMedia": null
+    }
+  ],
+  "relation": [
+    {
+      "@type": "CreativeWork",
+      "name": "This resource has been replaced by a newer version",
+      "description": "Doe, J., C. Okafor (2024). Streamflow trends in the Colorado River Basin, version 2, HydroShare",
+      "url": "http://www.hydroshare.org/resource/f1e2d3c4b5a60718293a4b5c6d7e8f90",
+      "associatedMedia": null
+    }
+  ],
   "additionalProperty": null,
   "associatedMedia": [],
   "citation": [
@@ -105,18 +121,5 @@
     "discoverable": true,
     "published": true,
     "shareable": true
-  },
-  "_s3_filepath": "a1b2c3d4e5f60718293a4b5c6d7e8f90/.hsjsonld/dataset_metadata.json",
-  "first_creator": {
-    "@type": "Person",
-    "email": "jane.doe@example.edu",
-    "identifier": null,
-    "affiliation": {
-      "@type": "Organization",
-      "url": null,
-      "address": null,
-      "name": "Example State University"
-    },
-    "name": "Doe, Jane"
   }
 }

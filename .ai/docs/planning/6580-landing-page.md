@@ -265,8 +265,39 @@ ask before committing.
 4. Add the resource types, format helpers and relation parsing, with tests.
 5. Add `useResource`, `useToc` and the TOC component, with tests.
 6. Port the landing page and author profile, the icons and badges, and wire `ResourceView`, with tests.
-7. Docs: README provenance, deploy guide (storage key, CORS change), `.env.example`, manual checklist, issues
-   found in `original-code-issues.md`.
+7. Local storage layer (see "Local storage" below), with tests for the seed logic.
+8. Docs: README provenance, deploy guide (storage key, local storage), `.env.example`, manual checklist, issues
+   found in `original-code-issues.md`, and the tech design's changes section.
+
+## Local storage (added after commit 6)
+
+The landing page reads the buckets from the browser, so a local stack without storage reads the beta buckets
+with a real key, while search already runs on a local seeded Atlas. The local stack gets an S3-compatible store
+with seeded buckets, so `make local-dev` needs nothing from beta.
+
+**Spike (passed, 2026-12-30).** A throwaway SeaweedFS 4.59 container with its S3 gateway and filer:
+
+- Pre-signed `GetObject` and `ListObjectsV2` (prefix and delimiter) from the SDK return 200, with `CommonPrefixes`
+  for folders. A missing object is 404 `NoSuchKey`, a missing bucket 404 `NoSuchBucket`, a bad signature 403.
+- CORS works with no configuration: the response reflects the request's `Origin`, and a preflight returns 200.
+- Objects `PUT` through the filer's plain HTTP API (`/buckets/<bucket>/<key>`) create the bucket and are visible
+  through the S3 gateway, so seeding needs no S3 signing and no new Python dependency.
+- The image has no `wget` or `curl`, so there is no compose health check. The seed script waits for the filer.
+
+**Design.**
+
+| Part | Choice |
+|---|---|
+| Store | `chrislusf/seaweedfs`, pinned to `4.59`, as a `storage` service in `docker-compose.yml`: `server -s3 -filer`, a volume, an identities file in `docker/storage-local/s3.json` with a throwaway key. Ports bound to `127.0.0.1`: 8333 (S3) and 8888 (filer, for seeding). |
+| Buckets | `local-resource` and `local-published`, mirroring the two buckets. |
+| Seed source | The documents in `docker/atlas-local/seed` are the contents of each resource's `dataset_metadata.json` plus Atlas-only fields. `scripts/seed-local-storage.py` writes `<id>/.hsjsonld/dataset_metadata.json` from them (without `_s3_filepath` and `first_creator`), into the published bucket when the status is `Published` and otherwise the resource bucket, and a few small files under `<id>/data/contents/`, so search results and landing pages match. One resource has no files, to show the empty state. |
+| Seed additions | A collection (`content_types` has `CollectionResource`, `hasPart` lists seeded resources) and a pair of versions (`isReplacedBy` and `isVersionOf` relations), added to the Atlas seed too, so search and the landing page show them. |
+| Safety | The script refuses any host that is not local, like `seed-local-atlas.py`. It is idempotent: it removes objects under the seeded ids and writes them again. |
+| Wiring | `make local-storage` (start the store, seed), called by `make local-dev`. `local-dev` and the compose `service` set `STORAGE_*` to the local store, whatever `.env` says, as they do for Atlas. `.env.example` documents the local values. |
+| Tests | The seed logic is a pure function (documents to objects, bucket choice, file layout, Atlas-only fields removed), unit tested. The store itself is checked by hand with `make local-dev` and the manual checklist. |
+
+**Not reproduced locally.** The IAM rule that lets the public key read only `dataset_metadata.json`. That stays a
+beta check. SeaweedFS is a local development tool only. It is not deployed.
 
 ## Deploy (programmer)
 
@@ -298,7 +329,6 @@ ask before committing.
   member, so it needs paging for large collections). Owners are not in any file.
 - **Pre-signed URLs in the browser.** Signing in the browser uses the public key (a recorded shortcut). The
   design's service-side presigning replaces it, and `storage.ts` is the seam.
-- **Local storage.** A containerized store with seed metadata would avoid pointing local development at dev.
 - **Relation labels.** The version alerts match display text and may need a stable key from the file.
 - **`@cznethub/cznet-vue-core` develop.** The published 0.4.0 is enough for the read-only page (checked: with
   `isReadOnly` and no handler props the explorer shows a plain tree and no menu). `develop` adds `customActions`,
