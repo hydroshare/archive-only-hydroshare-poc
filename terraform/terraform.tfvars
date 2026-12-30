@@ -3,7 +3,7 @@ region     = "us-central1"
 app_name   = "Slim HydroShare"
 
 # Who can call the service while it is private.
-invoker_members = ["user:cporter-borden@cuahsi.org"]
+invoker_members = ["user:cporter-borden@cuahsi.org", "user:sblack@cuahsi.org", "user:mseul@cuahsi.org"]
 public_access   = false
 
 # After pushing an image, replace it with the reference the build script prints (name@sha256:...).

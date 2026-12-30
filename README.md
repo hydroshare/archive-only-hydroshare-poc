@@ -24,11 +24,51 @@ pre-commit install       # optional: run checks before each commit
 
 Run `make help` to list every target.
 
-`make local-dev` needs nothing from beta. The sample resources are in `docker/seed/resources`: each folder is
-a resource as the buckets hold it (`.hsjsonld/dataset_metadata.json` and `data/contents/` files). The Atlas seed
-documents are made from those metadata files, so search and the landing page agree. `make local-dev` points the
-service at the local Atlas and store whatever `.env` says. The store's key is a throwaway local credential, and
-the seed scripts refuse to run against any other host.
+## Run the app locally
+
+Needs only Docker, `uv` and Node. It does not use beta: the search index is a local Atlas container loaded with
+sample resources.
+
+1. Set up once:
+
+   ```sh
+   source ~/.nvm/nvm.sh && nvm use    # the Node version in .nvmrc
+   cp .env.example .env
+   make setup
+   ```
+
+2. Start it:
+
+   ```sh
+   make local-dev
+   ```
+
+   This starts the local Atlas container (port 27018), creates the search index and loads the sample documents.
+   Then it runs the API on port 8080 and the Vite dev server on port 5173, both with reload. `make local-dev`
+   points the API at the local Atlas whatever `.env` says.
+
+3. Open http://localhost:5173. The API documentation is at http://localhost:8080/api/docs.
+
+Stop the servers with Ctrl+C, and stop the Atlas container with `make down`. To run the whole stack in
+containers instead (the built image, at http://localhost:8080), run `make local-atlas` once, then `make up`.
+
+## Use the deployed app
+
+The app runs on Cloud Run in the `repository-only-hydroshare` project (`us-central1`). It is private: only the
+members in `invoker_members` (`terraform/terraform.tfvars`) can call it, and anyone else gets a 403. To open it:
+
+1. Install `gcloud` and log in as one of those members: `gcloud auth login`.
+2. Start the proxy, which runs requests as you, and leave it running:
+
+   ```sh
+   make proxy-app
+   ```
+
+3. Open http://localhost:8081. The API documentation is at http://localhost:8081/api/docs, and for example
+   `curl "localhost:8081/api/search?term=water"` calls the API.
+
+To give someone else access, add them to `invoker_members` and apply Terraform. Deploying a new version, and
+making the service public, are in the [deploy guide](docs/deploy.md).
 
 ## Guides
 
