@@ -198,15 +198,21 @@ what the POC does and whether it deliberately differs from the original.
   use.
 - **Checked:** by reading the code. Not checked against Google's current terms.
 
-### 17. The box values are named for the wrong corners
+### 17. The box order differs between the writers, and the code names it for one
 
-- **Where:** `components/search-results/cd.spatial-coverage-map.vue` (`drawInitialShape`).
-- **Issue:** The box is read as `north east south west`, but the extraction writes `south west north east`
-  (`hs_extract/.../hs_cn_extraction.py`). The two corners are used as latitude and longitude pairs, so the
-  rectangle is still right, but the names are wrong.
-- **Status:** Fixed in the POC.
-- **POC:** The box is read as two corners, and its documentation gives the order the extraction writes.
-- **Checked:** by reading the code.
+- **Where:** `components/search-results/cd.spatial-coverage-map.vue` (`drawInitialShape`),
+  `hs_core/hydroshare_schemaorg_adapter.py` (`to_dataset_spatial_coverage`, `develop` at `7785760f1`), and
+  `hs_extract/hsextract/content_types/*/hs_cn_extraction.py`.
+- **Issue:** A resource's own spatial coverage box is written `north east south west` (the adapter formats
+  `{northlimit} {eastlimit} {southlimit} {westlimit}`). The aggregation extractors write `south west north east`.
+  The map reads the box as `north east south west` and uses the two corners as latitude and longitude pairs, so the
+  rectangle is right for both. The names are only right for a resource's own coverage.
+- **Status:** Worked around in the POC.
+- **POC:** The map reads the box as two corners, which is right for either order. The landing page labels a
+  resource's own box as north, east, south and west (`getBoxLimits`), and says in its documentation that it must
+  not be used for an aggregation's box.
+- **Checked:** by reading the adapter and the extractors, and by the real metadata files the programmer
+  provided, whose boxes are `north east south west`.
 
 ## Application shell and theme
 
@@ -247,6 +253,44 @@ what the POC does and whether it deliberately differs from the original.
 - **Status:** Not ported.
 - **POC:** Not ported yet (the landing page is M3).
 - **Checked:** by reading the code.
+
+### 23. Metadata URLs are used as links without checking the scheme (`javascript:`)
+
+- **Where:** `components/landing-page/landing-page.vue` (`data.publisher.url`, `funding.funder.url`, the related
+  resource `part.url` links, `data.license.url`) and `components/landing-page/cd.author-profile.vue`
+  (`creator.affiliation.url`, `ident.url`, `creator.url`), on `6016-dedicated-landing-page` at `670ce676d`.
+- **Issue:** The values come from `dataset_metadata.json`, which users edit, and are bound straight into `:href`. A
+  value such as `javascript:...` becomes a link that runs script when clicked (stored XSS, as in #7 and #12).
+- **Status:** Fixed in the POC.
+- **POC:** `safeUrl` (`resource/format.ts`) returns a URL only when it is an absolute http or https address.
+  Anything else is shown as text. This differs deliberately from the original.
+- **Checked:** by reading the code, and by unit tests of `safeUrl`.
+
+### 24. The author profile reads `creator.type`, but the metadata has `@type`
+
+- **Where:** `components/landing-page/cd.author-profile.vue` (`props.creator?.type === "Organization"`), and
+  `hs_cloudnative_schemas/schema/base.py` (`alias="@type"`), on `670ce676d`.
+- **Issue:** Same cause as #14. The schema writes `@type`, so `type` is undefined and an organization is shown as a
+  person.
+- **Status:** Fixed in the POC.
+- **POC:** The component reads `@type`.
+- **Checked:** by reading the code and the schema. Not checked against a creator that is an organization in real
+  data.
+
+### 25. The resource type is read from `additionalType`, which does not hold it
+
+- **Where:** `components/landing-page/landing-page.vue` (the comment "dataset_metadata.json's additionalType holds
+  the HydroShare resource type", and `data.value?.additionalType || data.value?.["@type"]`), on `670ce676d`.
+  The schema is `hs_cloudnative_schemas/schema/dataset.py` (`additionalType: Optional[AdditionalType]`).
+- **Issue:** `additionalType` is an `AdditionalType`, which the extractors set to an aggregation type (for example
+  `GEOGRAPHIC_RASTER`). The metadata files the programmer provided for this work have `additionalType: null`,
+  and carry the resource type in `content_types` (for example `['GeoRasterLogicalFile', 'CompositeResource']`).
+  The page therefore falls back to `@type`, and shows the wrong type and icon.
+- **Status:** Worked around in the POC.
+- **POC:** `getResourceType` reads the resource type from `content_types`. A collection is recognised by
+  `CollectionResource` in `content_types`.
+- **Checked:** by reading the schema and the extractors, and by the real metadata files. Not checked against every
+  resource.
 
 ## In other repositories
 

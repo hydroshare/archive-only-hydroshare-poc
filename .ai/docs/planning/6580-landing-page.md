@@ -67,7 +67,7 @@ headers, which needs the `platform-recipes` CORS header change (the headers `Aut
 | Item | Decision |
 |---|---|
 | Source | Django repo `discovery-atlas/frontend` on `6016-dedicated-landing-page`, commit `670ce676d`. Ported into `frontend/` (not extracted with history). The commit goes in file headers and the README. |
-| Storage access | A dedicated service account with an HMAC key, used by the browser through GCS's S3-compatible API. The SDK signs each request into a pre-signed URL (query string), and the browser fetches it with a plain GET. This needs no preflight and no bucket CORS header changes. The key is public. Not anonymous access. Confirmed by a spike first (see Spike). |
+| Storage access | A dedicated service account with an HMAC key, used by the browser through GCS's S3-compatible API. The SDK signs each request with the key into a URL (the signature is in the query string), and the browser fetches it with a plain GET. This needs no preflight and no bucket CORS header changes. The key is public. Not anonymous access. Confirmed by a spike first (see Spike). |
 | Credential scope | List on both buckets, get only on `.hsjsonld/` objects. File contents cannot be read, so Preview and the README stay out (as in the design). |
 | Config | `/config.json` gets only values the page uses: the storage endpoint, the two buckets and the key. There is no `readOnly` or download flag, because no code path reads one: the explorer is passed no download or preview callbacks. |
 | Counts | View and download counts are dropped. |
@@ -196,13 +196,12 @@ checked against real files and listed the same way.
 
 - Dependencies (approved): `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` and `pretty-bytes`. Nothing
   else is added beyond what #6579 installed (`dompurify`, `markdown-it`, `highlight.js` are not needed).
-- Local development: the local stack has only the Atlas container. For now, `.env` points `STORAGE_*` at the dev
-  buckets with the generated key (the dev buckets allow all origins). No MinIO container is added. A
-  containerized store with seed data is a follow-up.
+- Local development: see "Local storage" below. Commits 2 to 6 were checked against the dev buckets with the
+  generated key in `.env`.
 
 ## Platform-recipes change (programmer)
 
-None expected. The dev stack already has `resource_cors_allowed_origins = ["*"]`, and a pre-signed plain GET
+None expected. The dev stack already has `resource_cors_allowed_origins = ["*"]`, and a plain GET signed in the query string
 needs only the existing origin match. Prod uses `["*"]` too. The spike confirms this. Only if it fails, and the
 programmer chooses signed request headers, the `cors` block of `google_storage_bucket.zones` in
 `module/data_stores.tf` needs these headers added. `module/` is shared, so that would also change prod's buckets:
@@ -265,7 +264,7 @@ ask before committing.
 4. Add the resource types, format helpers and relation parsing, with tests.
 5. Add `useResource`, `useToc` and the TOC component, with tests.
 6. Port the landing page and author profile, the icons and badges, and wire `ResourceView`, with tests.
-7. Local storage layer (see "Local storage" below), with tests for the seed logic.
+7. Local storage layer (see "Local storage" below). The scripts are local development tools and have no unit tests.
 8. Docs: README provenance, deploy guide (storage key, local storage), `.env.example`, manual checklist, issues
    found in `original-code-issues.md`, and the tech design's changes section.
 
@@ -290,11 +289,11 @@ with seeded buckets, so `make local-dev` needs nothing from beta.
 |---|---|
 | Store | `chrislusf/seaweedfs`, pinned to `4.59`, as a `storage` service in `docker-compose.yml`: `server -s3 -filer`, a volume, an identities file in `docker/storage-local/s3.json` with a throwaway key. Ports bound to `127.0.0.1`: 8333 (S3) and 8888 (filer, for seeding). |
 | Buckets | `local-resource` and `local-published`, mirroring the two buckets. |
-| Seed source | The documents in `docker/atlas-local/seed` are the contents of each resource's `dataset_metadata.json` plus Atlas-only fields. `scripts/seed-local-storage.py` writes `<id>/.hsjsonld/dataset_metadata.json` from them (without `_s3_filepath` and `first_creator`), into the published bucket when the status is `Published` and otherwise the resource bucket, and a few small files under `<id>/data/contents/`, so search results and landing pages match. One resource has no files, to show the empty state. |
+| Seed source | The folders in `docker/seed/resources`, one per resource, laid out as the buckets are (`<id>/.hsjsonld/dataset_metadata.json` and files under `<id>/data/contents/`). The metadata file is the source of truth. `scripts/seed_resources.py` makes the Atlas document from it (`_s3_filepath`, `first_creator` and parsed dates), and `scripts/seed-local-storage.py` uploads the folder's files, into the published bucket when the status is `Published` and otherwise the resource bucket, so search results and landing pages match. One resource has no files, to show the empty state. |
 | Seed additions | A collection (`content_types` has `CollectionResource`, `hasPart` lists seeded resources) and a pair of versions (`isReplacedBy` and `isVersionOf` relations), added to the Atlas seed too, so search and the landing page show them. |
-| Safety | The script refuses any host that is not local, like `seed-local-atlas.py`. It is idempotent: it removes objects under the seeded ids and writes them again. |
+| Safety | The script refuses any host that is not local, like `seed-local-atlas.py`. It is idempotent: it empties both local buckets and writes the seed files again. |
 | Wiring | `make local-storage` (start the store, seed), called by `make local-dev`. `local-dev` and the compose `service` set `STORAGE_*` to the local store, whatever `.env` says, as they do for Atlas. `.env.example` documents the local values. |
-| Tests | The seed logic is a pure function (documents to objects, bucket choice, file layout, Atlas-only fields removed), unit tested. The store itself is checked by hand with `make local-dev` and the manual checklist. |
+| Tests | None. These are local development scripts. They are checked by hand with `make local-dev` and the manual checklist. |
 
 **Not reproduced locally.** The IAM rule that lets the public key read only `dataset_metadata.json`. That stays a
 beta check. SeaweedFS is a local development tool only. It is not deployed.
@@ -327,7 +326,7 @@ beta check. SeaweedFS is a local development tool only. It is not deployed.
 - **Collection table columns.** The collection tables show only the citation. A title link with authors and
   sharing status, as on the original page, needs each member's own metadata file (one or two requests per
   member, so it needs paging for large collections). Owners are not in any file.
-- **Pre-signed URLs in the browser.** Signing in the browser uses the public key (a recorded shortcut). The
+- **Signing in the browser.** Requests are signed in the browser with the public key (a recorded shortcut). The
   design's service-side presigning replaces it, and `storage.ts` is the seam.
 - **Relation labels.** The version alerts match display text and may need a stable key from the file.
 - **`@cznethub/cznet-vue-core` develop.** The published 0.4.0 is enough for the read-only page (checked: with
@@ -339,6 +338,6 @@ beta check. SeaweedFS is a local development tool only. It is not deployed.
 
 ## Deviations from the design
 
-The design describes signed requests with the AWS SDK. This plan signs the same requests into pre-signed URLs
-(query string) with the same key and scope, so the CORS headers change in `platform-recipes` is not needed. To be
+The design describes signed requests with the AWS SDK. This plan signs the same requests into the query string
+(a URL fetched with a plain GET) with the same key and scope, so the CORS headers change in `platform-recipes` is not needed. To be
 recorded in the tech design's "Changes and diversions from the design" once the spike passes and you approve.
