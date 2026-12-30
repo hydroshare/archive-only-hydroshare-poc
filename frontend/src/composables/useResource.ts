@@ -1,4 +1,5 @@
 import { ref, shallowRef } from 'vue'
+import { isCollection } from '../resource/derive'
 import type { IResourceMetadata } from '../resource/types'
 import type { BucketZone, Storage, StoredEntry } from '../storage'
 
@@ -79,6 +80,11 @@ export function useResource(storage: Storage | null) {
     resource.value = fetched.metadata as IResourceMetadata
     zone.value = fetched.zone
     status.value = 'ready'
+
+    // A collection has no files of its own to list.
+    if (isCollection(resource.value)) {
+      return
+    }
 
     filesLoading.value = true
     try {

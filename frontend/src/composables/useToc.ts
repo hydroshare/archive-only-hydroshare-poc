@@ -4,7 +4,14 @@
 // 670ce676d, with the state in a composable instead of a Vuex model.
 
 import { ref } from 'vue'
-import { getCitations, hasRelatedResources, hasSpatialCoverage } from '../resource/derive'
+import {
+  getCitations,
+  getCollectionContents,
+  getCollections,
+  hasRelatedResources,
+  hasSpatialCoverage,
+  isCollection,
+} from '../resource/derive'
 import type { IResourceMetadata } from '../resource/types'
 
 export interface TocItem {
@@ -15,7 +22,10 @@ export interface TocItem {
   level?: number
 }
 
-/** The sections a resource page has, from what its metadata contains. */
+/**
+ * The sections a resource page has, from what its metadata contains, in the order they appear on
+ * the page.
+ */
 export function buildToc(metadata: IResourceMetadata): TocItem[] {
   const toc: TocItem[] = [
     { text: 'Overview', to: '#overview' },
@@ -35,14 +45,23 @@ export function buildToc(metadata: IResourceMetadata): TocItem[] {
     toc.push({ text: 'Temporal Coverage', to: '#temporal' })
   }
 
-  toc.push({ text: 'Content', to: '#content' })
-  toc.push({ text: 'Files', to: '#fileExplorer', level: 4 })
-
-  if (hasRelatedResources(metadata)) {
-    toc.push({ text: 'Related Resources', to: '#related' })
+  // A collection has no files of its own, so it has no content section.
+  if (!isCollection(metadata)) {
+    toc.push({ text: 'Content', to: '#content' })
+    toc.push({ text: 'Files', to: '#fileExplorer', level: 4 })
   }
+
   if (metadata.funding?.length) {
     toc.push({ text: 'Funding', to: '#funding' })
+  }
+  if (getCollections(metadata).length > 0) {
+    toc.push({ text: 'Collections', to: '#collections' })
+  }
+  if (getCollectionContents(metadata).length > 0) {
+    toc.push({ text: 'Collection contents', to: '#collection-contents' })
+  }
+  if (hasRelatedResources(metadata)) {
+    toc.push({ text: 'Related Resources', to: '#related' })
   }
   if (getCitations(metadata).length > 0) {
     toc.push({ text: 'How to cite', to: '#citation' })

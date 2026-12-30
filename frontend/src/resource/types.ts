@@ -21,6 +21,7 @@ export interface ICreator {
   '@type'?: string
   name?: string | null
   email?: string | null
+  url?: string | null
   address?: string | null
   affiliation?: IOrganization | null
   identifier?: IPersonIdentifier[] | null
@@ -46,8 +47,10 @@ export interface IRelation {
 
 export interface IResourceMetadata {
   '@type'?: string
-  /** The HydroShare resource type, for example `CompositeResource`. Often null. */
+  /** An aggregation type such as `GeographicRaster`. Null for most resources. */
   additionalType?: string | null
+  /** The resource type and its aggregation types, for example `['GeoRasterLogicalFile', 'CompositeResource']`. */
+  content_types?: string[] | null
   name?: string
   description?: string | null
   creator?: ICreator[] | null

@@ -12,14 +12,23 @@ const fetchMock = vi.fn()
 let wrapper: VueWrapper | undefined
 let router: Router
 
+/** A 32 character hex resource id made from a short name, so a test can tell it from the index `_id`. */
+function resourceIdOf(id: string): string {
+  const hex = Array.from(new TextEncoder().encode(id))
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('')
+  return hex.padEnd(32, '0').slice(0, 32)
+}
+
 function raw(id: string, document: Record<string, unknown> = {}, highlights = []): IRawResult {
   return {
-    _id: id,
+    _id: `index-id-${id}`,
     paginationToken: `token-${id}`,
     highlights,
     document: [
       {
         name: `Resource ${id}`,
+        _s3_filepath: `${resourceIdOf(id)}/.hsjsonld/dataset_metadata.json`,
         description: `Description of ${id}`,
         creator: [{ name: `Author ${id}` }],
         contributor: [],
@@ -29,7 +38,7 @@ function raw(id: string, document: Record<string, unknown> = {}, highlights = []
         dateModified: '2021-03-03T12:00:00',
         datePublished: '2021-02-02T12:00:00',
         identifier: [`https://doi.org/10.4211/${id}`],
-        additionalType: 'CompositeResource',
+        content_types: ['GeoRasterLogicalFile', 'CompositeResource'],
         creativeWorkStatus: { name: 'Published' },
         ...document,
       },
@@ -121,6 +130,22 @@ describe('the search page request', () => {
 })
 
 describe('the results', () => {
+  it('shows the resource type icon of each result, read from content_types', async () => {
+    respondWith([
+      raw('comp', { content_types: ['CSVLogicalFile', 'CompositeResource'] }),
+      raw('coll', { content_types: ['CollectionResource'] }),
+      raw('none', { content_types: ['SomethingNew'] }),
+    ])
+    await mountAt('/search/?q=x')
+
+    // The type icons are the only images named like `...48x48.png`. A result of an unknown type has none.
+    const icons = wrapper!
+      .findAllComponents({ name: 'VImg' })
+      .map((image) => image.props('src') as string)
+      .filter((src) => /48x48\.png$/.test(src))
+    expect(icons).toEqual(['/img/composite48x48.png', '/img/collection48x48.png'])
+  })
+
   it('lists each result with its first author and dates', async () => {
     respondWith([raw('a1'), raw('b2')])
     const page = await mountAt('/search/?q=x')
@@ -133,13 +158,22 @@ describe('the results', () => {
     expect(rows[0].text()).toContain('3/03/2021')
   })
 
-  it('links a result to its resource page', async () => {
+  it('links a result to its resource page, by the resource id and not the index id', async () => {
     respondWith([raw('a1')])
     const page = await mountAt('/search/?q=x')
 
     const link = page.find('tbody a')
-    expect(link.attributes('href')).toBe('/resource/a1')
+    expect(link.attributes('href')).toBe(`/resource/${resourceIdOf('a1')}`)
+    expect(link.attributes('href')).not.toContain('index-id')
     expect(link.attributes('target')).toBeUndefined()
+  })
+
+  it('shows the title without a link when the resource id cannot be read', async () => {
+    respondWith([raw('a1', { _s3_filepath: undefined, url: undefined, identifier: undefined })])
+    const page = await mountAt('/search/?q=x')
+
+    expect(page.find('tbody a').exists()).toBe(false)
+    expect(page.find('tbody tr.v-data-table__tr').text()).toContain('Resource a1')
   })
 
   it('says when there are no results', async () => {

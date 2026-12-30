@@ -4,6 +4,7 @@
 // The page is no longer in an iframe, so the sidebar is plain sticky and follows the window scroll.
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useToc } from '../../composables/useToc'
+import { elementTop, scrollToSection } from '../../resource/scroll'
 import { pickActiveSection, type TocOffset } from '../../resource/toc-active'
 
 const { items } = useToc()
@@ -11,19 +12,13 @@ const activeItem = ref('')
 
 /** A section counts as current slightly before its heading reaches the top. */
 const ACTIVE_BAND_OFFSET = 80
-/** Space left above a section when scrolling to it. */
-const SCROLL_MARGIN = 16
-
-function top(element: Element): number {
-  return element.getBoundingClientRect().top + window.scrollY
-}
 
 function updateActive() {
   const offsets: TocOffset[] = []
   for (const item of items.value) {
     const element = document.querySelector(item.to)
     if (element) {
-      offsets.push({ to: item.to, offsetTop: top(element) })
+      offsets.push({ to: item.to, offsetTop: elementTop(element) })
     }
   }
   const current = pickActiveSection(offsets, window.scrollY + ACTIVE_BAND_OFFSET)
@@ -33,12 +28,9 @@ function updateActive() {
 }
 
 function onClick(selector: string) {
-  const element = document.querySelector(selector)
-  if (!element) {
-    return
+  if (scrollToSection(selector)) {
+    activeItem.value = selector
   }
-  activeItem.value = selector
-  window.scrollTo({ top: top(element) - SCROLL_MARGIN, behavior: 'smooth' })
 }
 
 onMounted(() => {

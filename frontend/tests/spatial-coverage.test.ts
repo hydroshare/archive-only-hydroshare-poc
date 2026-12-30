@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseSpatialCoverage } from '../src/spatial-coverage'
+import { getBoxLimits, parseSpatialCoverage, type IGeoBox } from '../src/spatial-coverage'
 
 describe('parseSpatialCoverage', () => {
   it('reads a point', () => {
@@ -52,5 +52,18 @@ describe('parseSpatialCoverage', () => {
     expect(
       parseSpatialCoverage({ '@type': 'GeoCoordinates', latitude: 'x', longitude: 2 }),
     ).toBeNull()
+  })
+})
+
+describe('getBoxLimits', () => {
+  it('names the limits of a resource box, written north east south west', () => {
+    const shape = parseSpatialCoverage({ '@type': 'GeoShape', box: '41.87 -111.76 40.27 -114.23' })
+    expect(shape?.kind).toBe('box')
+    expect(getBoxLimits(shape as IGeoBox)).toEqual({
+      north: 41.87,
+      east: -111.76,
+      south: 40.27,
+      west: -114.23,
+    })
   })
 })

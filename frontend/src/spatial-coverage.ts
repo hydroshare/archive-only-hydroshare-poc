@@ -16,8 +16,11 @@ export type SpatialShape = IGeoPoint | IGeoBox
 
 /**
  * The shape to draw for the spatial coverage of a result, or null when there is none that can be
- * drawn. A point has a latitude and a longitude. A box is `south west north east`, the way the
- * HydroShare extraction writes it, so its two corners are the first and last pair of numbers.
+ * drawn. A point has a latitude and a longitude. A box is four numbers, two latitude and longitude
+ * pairs that are opposite corners, so the rectangle is the same whichever corner comes first. The
+ * HydroShare writers disagree on the order: a resource's own coverage is `north east south west`
+ * (`hs_core` `to_dataset_spatial_coverage`) and the aggregation extractors write `south west north
+ * east`. Use `getBoxLimits` only for a resource's own coverage.
  */
 export function parseSpatialCoverage(feature: ISpatialGeo | null): SpatialShape | null {
   if (!feature) {
@@ -47,4 +50,21 @@ export function parseSpatialCoverage(feature: ISpatialGeo | null): SpatialShape 
   }
 
   return null
+}
+
+/** The limits of a box, named. */
+export interface IBoxLimits {
+  north: number
+  east: number
+  south: number
+  west: number
+}
+
+/**
+ * The north, east, south and west limits of a resource's own spatial coverage box, which is written
+ * `north east south west`. A box from an aggregation has another order and would get the wrong names.
+ */
+export function getBoxLimits(box: IGeoBox): IBoxLimits {
+  const [[north, east], [south, west]] = box.corners
+  return { north, east, south, west }
 }

@@ -47,6 +47,24 @@ describe('useResource', () => {
     expect(state.filesError.value).toBeNull()
   })
 
+  it('does not list the files of a collection, which has none', async () => {
+    const storage = fakeStorage({
+      fetchMetadata: vi.fn().mockResolvedValue({
+        zone: 'resource',
+        metadata: { name: 'A collection', content_types: ['CollectionResource'] },
+      }),
+    })
+    const state = useResource(storage)
+
+    await state.load(ID)
+
+    expect(state.status.value).toBe('ready')
+    expect(storage.listFiles).not.toHaveBeenCalled()
+    expect(state.files.value).toEqual([])
+    expect(state.filesLoading.value).toBe(false)
+    expect(state.filesError.value).toBeNull()
+  })
+
   it('passes the preferred bucket on', async () => {
     const storage = fakeStorage()
     await useResource(storage).load(ID, 'published')

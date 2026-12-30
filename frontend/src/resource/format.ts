@@ -2,6 +2,20 @@
 // `getStatusColor` and `parseDate` of discovery-atlas/frontend/src/components/landing-page/shared.ts,
 // 6016-dedicated-landing-page 670ce676d.
 
+/**
+ * The URL when it is an absolute http or https address, otherwise null. URLs in the metadata are typed
+ * in by users, so anything else (for example `javascript:`) must not be used as a link.
+ */
+export function safeUrl(url: string | null | undefined): string | null {
+  const value = (url ?? '').trim()
+  try {
+    const { protocol } = new URL(value)
+    return protocol === 'http:' || protocol === 'https:' ? value : null
+  } catch {
+    return null
+  }
+}
+
 /** Sharing status chip color. */
 export function getStatusColor(status?: string | null): string {
   switch ((status || '').toLowerCase()) {

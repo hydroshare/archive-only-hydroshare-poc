@@ -18,7 +18,7 @@ The design already settles the approach (tech design: Read paths, API or contrac
 interface), so this plan follows it. Deviations are listed at the end (none expected).
 
 Not in scope: home page and branding (M4), the README preview, file preview, file downloads, the JSON-LD tag,
-analytics, and collections (see Follow-ups below).
+analytics.
 
 ## Spike (first step, before porting)
 
@@ -73,6 +73,7 @@ headers, which needs the `platform-recipes` CORS header change (the headers `Aut
 | Counts | View and download counts are dropped. |
 | Owners, creator profiles | Dropped. No HydroShare profile links. Creator identifiers (ORCID and so on) come from the creator's `identifier` array in the file. |
 | Alerts | Only "replaced by a newer version" and "an older version exists", derived from `relation`. All other Django-driven alerts are dropped. |
+| Collections | Shown apart from other relations, each as a table of citations (the `description` of each entry, linked to `/resource/<id>` when the id can be read from the address): "This resource belongs to the following collections" from `isPartOf`, and "Collection contents" from `hasPart`. They sit after Funding and before Related Resources, have their own table of contents entries, and are not repeated in Related Resources. The original page's owner, sharing status and permission columns are not in the file, so they are not shown. |
 | Explorer | `is-read-only`, no download, no zip, no bag, no preview, no get-file-URL action, no "View file metadata" (on the branch it sets state that nothing reads, so the menu item does nothing). |
 | Table of contents | Kept: a sticky sidebar (`toc.vue`) on large screens and the "Jump to section" select on small ones. State in a composable, not Vuex ORM. |
 | Route | `/resource/:resourceId`, the existing route. `ResourceView` hosts the page. |
@@ -292,9 +293,9 @@ ask before committing.
 
 ## Follow-ups (recorded after approval)
 
-- **Collections.** Only collections and their included resources have `hasPart` and `isPartOf`. The design does
-  not account for collections. Needs investigation: how the page shows them and whether their links become
-  internal `/resource/<id>` routes (the relation parser would support it).
+- **Collection table columns.** The collection tables show only the citation. A title link with authors and
+  sharing status, as on the original page, needs each member's own metadata file (one or two requests per
+  member, so it needs paging for large collections). Owners are not in any file.
 - **Pre-signed URLs in the browser.** Signing in the browser uses the public key (a recorded shortcut). The
   design's service-side presigning replaces it, and `storage.ts` is the seam.
 - **Local storage.** A containerized store with seed metadata would avoid pointing local development at dev.
