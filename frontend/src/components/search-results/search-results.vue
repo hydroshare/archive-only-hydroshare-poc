@@ -129,7 +129,8 @@
               </template>
               <template #[`item.name`]="{ item }">
                 <RouterLink
-                  :to="{ name: 'resource', params: { resourceId: item.id } }"
+                  v-if="item.resourceId"
+                  :to="{ name: 'resource', params: { resourceId: item.resourceId } }"
                   class="text-decoration-none text-body-1"
                 >
                   <highlighted-text
@@ -137,6 +138,12 @@
                     :hits="getHits(item.highlights, ['name'])"
                   />
                 </RouterLink>
+                <highlighted-text
+                  v-else
+                  class="text-body-1"
+                  :text="htmlToText(item.name)"
+                  :hits="getHits(item.highlights, ['name'])"
+                />
               </template>
               <template #[`item.creatorName`]="{ item }">
                 <highlighted-text

@@ -94,7 +94,25 @@ change is needed. If that list is ever restricted, add this service's egress add
    unset ATLAS_URL
    ```
 
-### 3. First deploy
+### 3. Read access to the resource buckets
+
+The landing page reads each resource's metadata file and file list from the buckets, from the visitor's browser.
+Terraform (`terraform/storage.tf`) creates a service account (`<service_name>-storage-reader`) with an HMAC key, and
+binds it on both buckets: list objects, and read only `.hsjsonld/dataset_metadata.json` objects. It can write
+nothing and cannot read file contents. The service passes the key to the browser in `/config.json`.
+
+- **The key is public.** Every visitor receives it, and its secret is in the Terraform state, so restrict access to
+  the state bucket. Never grant this service account anything else.
+- **The buckets are in another project.** Set `storage_bucket_resource` and `storage_bucket_published` in
+  `terraform.tfvars`. The person who applies needs permission to change IAM on those buckets, or the bindings must
+  be applied by whoever owns them.
+- **No CORS change is needed.** The browser makes a plain GET authenticated by a signature in the query string,
+  made with the HMAC key, so there is no preflight and the buckets' existing CORS
+  rule (`*` origins) is enough.
+
+The bindings are created by the apply in the next step.
+
+### 4. First deploy
 
 The Artifact Registry repository is created by Terraform, so the first apply uses a placeholder image
 (already set as `image` in `terraform.tfvars`). It also gives the runtime service account access to the Atlas
@@ -149,9 +167,11 @@ Do this for every release. It needs no setup beyond [First-time setup](#first-ti
    ```sh
    curl localhost:8081/ready                      # {"status":"ok"} only if Atlas can be reached
    curl "localhost:8081/api/search?term=water"    # a smoke search
+   curl localhost:8081/config.json                # includes "storage" (the public read-only key)
    ```
 
-   Open `http://localhost:8081/` in a browser to look at the deployed website.
+   Open `http://localhost:8081/` in a browser to look at the deployed website, and open a resource page from a
+   search result to check the landing page reads the buckets.
 
 To change a setting without a new image (for example `app_name`), edit `terraform.tfvars`, then plan and apply as in
 step 4. Skip the build.
@@ -219,5 +239,5 @@ Set `public_access = true` in `terraform.tfvars` and apply. That grants `allUser
 
 ## Tear down
 
-`terraform destroy` removes the service, the repository and the service account (and
+`terraform destroy` removes the service, the repository and the service accounts (and
 the images in it). The state bucket is not managed by Terraform and stays.

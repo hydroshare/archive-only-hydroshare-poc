@@ -19,6 +19,11 @@ export default tseslint.config(
       'vue/multiline-html-element-content-newline': 'off',
       'vue/html-indent': 'off',
       'vue/html-closing-bracket-newline': 'off',
+      // Prettier writes empty and void elements self-closed (`<img />`, `<span />`).
+      'vue/html-self-closing': [
+        'warn',
+        { html: { void: 'always', normal: 'always', component: 'always' } },
+      ],
     },
   },
 )

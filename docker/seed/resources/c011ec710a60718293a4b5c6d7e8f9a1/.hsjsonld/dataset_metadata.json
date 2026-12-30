@@ -1,0 +1,123 @@
+{
+  "@context": "https://hydroshare.org/schema",
+  "@type": "ScientificDataset",
+  "additionalType": null,
+  "name": "Colorado River Basin water data collection",
+  "description": "A collection of the streamflow, groundwater, snowpack, water quality and soil moisture resources used in the Colorado River Basin studies.",
+  "url": "http://www.hydroshare.org/resource/c011ec710a60718293a4b5c6d7e8f9a1",
+  "identifier": ["http://www.hydroshare.org/resource/c011ec710a60718293a4b5c6d7e8f9a1"],
+  "creator": [
+    {
+      "@type": "Person",
+      "email": "jane.doe@example.edu",
+      "identifier": null,
+      "affiliation": {
+        "@type": "Organization",
+        "url": null,
+        "address": null,
+        "name": "Example State University"
+      },
+      "name": "Doe, Jane"
+    }
+  ],
+  "keywords": ["Colorado River", "collection", "water data"],
+  "license": {
+    "@type": "CreativeWork",
+    "name": "This resource is shared under the Creative Commons Attribution CC BY.",
+    "description": null,
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "associatedMedia": null
+  },
+  "provider": {
+    "@type": "Organization",
+    "name": "HydroShare",
+    "url": "https://www.hydroshare.org/",
+    "address": null
+  },
+  "contributor": [],
+  "publisher": null,
+  "subjectOf": [],
+  "version": null,
+  "inLanguage": "eng",
+  "creativeWorkStatus": {
+    "@type": "DefinedTerm",
+    "name": "Public",
+    "description": "The resource is publicly accessible and can be viewed or downloaded by anyone"
+  },
+  "funding": [],
+  "temporalCoverage": null,
+  "spatialCoverage": {
+    "@type": "Place",
+    "name": "Colorado River Basin",
+    "geo": {
+      "@type": "GeoShape",
+      "box": "43.0 -105.5 35.0 -114.5"
+    }
+  },
+  "hasPart": [
+    {
+      "@type": "CreativeWork",
+      "name": null,
+      "description": "Doe, J., C. Okafor (2021). Streamflow trends in the Colorado River Basin, HydroShare",
+      "url": "http://www.hydroshare.org/resource/a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "associatedMedia": null
+    },
+    {
+      "@type": "CreativeWork",
+      "name": null,
+      "description": "Doe, J., C. Okafor (2024). Streamflow trends in the Colorado River Basin, version 2, HydroShare",
+      "url": "http://www.hydroshare.org/resource/f1e2d3c4b5a60718293a4b5c6d7e8f90",
+      "associatedMedia": null
+    },
+    {
+      "@type": "CreativeWork",
+      "name": null,
+      "description": "Roe, R. (2023). Groundwater levels in the High Plains Aquifer, HydroShare",
+      "url": "http://www.hydroshare.org/resource/b2c3d4e5f60718293a4b5c6d7e8f90a1",
+      "associatedMedia": null
+    },
+    {
+      "@type": "CreativeWork",
+      "name": null,
+      "description": "Smith, A. (2024). Snowpack and water supply forecasts, HydroShare",
+      "url": "http://www.hydroshare.org/resource/c3d4e5f60718293a4b5c6d7e8f90a1b2",
+      "associatedMedia": null
+    },
+    {
+      "@type": "CreativeWork",
+      "name": null,
+      "description": "Nguyen, L. (2020). Lake water quality and nutrient loading, HydroShare",
+      "url": "http://www.hydroshare.org/resource/d4e5f60718293a4b5c6d7e8f90a1b2c3",
+      "associatedMedia": null
+    },
+    {
+      "@type": "CreativeWork",
+      "name": null,
+      "description": "Garcia, M. (2023). Soil moisture and evapotranspiration in irrigated fields, HydroShare",
+      "url": "https://doi.org/10.4211/hs.e5f60718293a4b5c6d7e8f90a1b2c3d4",
+      "associatedMedia": null
+    }
+  ],
+  "isPartOf": [],
+  "relation": [],
+  "additionalProperty": null,
+  "associatedMedia": [],
+  "citation": [
+    "Doe, J. (2024). Colorado River Basin water data collection, HydroShare, http://www.hydroshare.org/resource/c011ec710a60718293a4b5c6d7e8f9a1"
+  ],
+  "sharing_status": null,
+  "viewCount": 640,
+  "additional_metadata": {},
+  "content_types": ["CollectionResource"],
+  "resource_id": "c011ec710a60718293a4b5c6d7e8f9a1",
+  "doi": "",
+  "dateCreated": "2024-03-01T10:00:00.000",
+  "dateModified": "2024-03-15T16:45:00.000",
+  "datePublished": null,
+  "status": {
+    "public": true,
+    "discoverable": true,
+    "published": false,
+    "shareable": true
+  }
+}

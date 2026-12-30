@@ -10,7 +10,10 @@ export interface ISpatialGeo {
 }
 
 export interface IResult {
+  /** The id of the search index document. It is not the id of the resource. */
   id: string
+  /** The HydroShare resource id, or an empty string when it cannot be read from the document. */
+  resourceId: string
   creator: string[]
   contributors: string[]
   dateCreated: string

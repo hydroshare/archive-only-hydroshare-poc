@@ -7,7 +7,7 @@ invoker_members = ["user:cporter-borden@cuahsi.org"]
 public_access   = false
 
 # After pushing an image, replace it with the reference the build script prints (name@sha256:...).
-image = "us-central1-docker.pkg.dev/repository-only-hydroshare/slim-hs-poc/slim-hs-poc@sha256:d620170e186d15709faf09ab59b0fda4643015ac601d71c8dd4a78d6df628fad"
+image = "us-central1-docker.pkg.dev/repository-only-hydroshare/slim-hs-poc/slim-hs-poc@sha256:36fd2e0a5a374baf0f698073ccb158273b939cca42c1036062f27bc14a9affd7"
 
 min_instance_count = 0
 max_instance_count = 2
@@ -16,3 +16,7 @@ max_instance_count = 2
 atlas_db_name    = "hydrosharebeta"
 atlas_collection = "discovery"
 docs_enabled     = true
+
+# The existing buckets the landing page reads (in the beta project, created by platform-recipes).
+storage_bucket_resource  = "hydroshare-sandbox-dev-cloud-native-resource"
+storage_bucket_published = "hydroshare-sandbox-dev-cloud-native-published"

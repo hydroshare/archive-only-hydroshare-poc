@@ -4,8 +4,8 @@ These checks need real infrastructure (Atlas, Cloud Run, IAM, a browser), so the
 release and are not part of CI. Unit tests are run with `make test`.
 
 The checklist grows with the milestones. This version covers the API (search, typeahead, readiness, access and the
-API documentation). The landing page, GCS access and branding checks from the tech design (Testing) are added when
-those milestones are built.
+API documentation) and the resource landing page. The branding checks from the tech design (Testing) are added
+when that milestone is built.
 
 Date: ______  Deployed image: ______  Tester: ______
 
@@ -44,6 +44,32 @@ results, in the same order, with the same fields.
 - [ ] The connection URL exists only in Secret Manager (and your own untracked `.env` if you test locally). It is not
       in the repository, the image or `terraform.tfvars`.
 
+## Resource landing page and bucket access
+
+The browser reads the buckets directly with a public, read-only key. Run these through the proxy
+(`http://localhost:8081`) with the browser developer tools open.
+
+- [ ] `curl localhost:8081/config.json` includes `storage` with both bucket names and the key, and does not
+      contain the Atlas connection URL or any other secret.
+- [ ] Open a resource from a search result. The page shows its title, authors, abstract, dates, keywords, license
+      and funding, and the file list. The console shows no CORS errors and no failed requests other than an
+      expected 404 for a resource that is not in the published bucket.
+- [ ] A published resource (in the published bucket) and a resource that is not published (resource bucket) both
+      load.
+- [ ] A resource id that does not exist shows "not available in this read-only deployment", and so does a
+      resource with no `.hsjsonld/dataset_metadata.json`.
+- [ ] A resource with no files shows an empty file list, not an error.
+- [ ] A collection shows its contents table (and no file explorer). A resource in a collection shows the
+      collections it belongs to. Links in the tables open the other resource's page.
+- [ ] A resource that has been replaced, and one that replaces another, show the version alert with a link to the
+      other resource.
+- [ ] There is no Edit, Delete, Download, Preview or sharing control, no view or download counts, and no owner
+      profile links.
+- [ ] A link in the metadata whose address is not http or https is shown as text, not as a link.
+- [ ] The key is limited. With an S3 client using the key and the storage endpoint: listing a bucket works, reading
+      `<id>/.hsjsonld/dataset_metadata.json` works, and reading a content file under `data/contents/` returns 403.
+      Writing or deleting an object fails.
+
 ## Rough performance
 
 - [ ] Time a few searches through the proxy and note the latencies:
@@ -52,6 +78,12 @@ results, in the same order, with the same fields.
 
 ## Local development
 
-- [ ] `make local-dev` starts the local Atlas container, the API on :8080 and the Vite server, and the search
-      endpoints return the five sample resources.
-- [ ] `make up` brings up the same stack in containers (run `make local-atlas` first for the index and data).
+- [ ] `make local-dev` starts the local Atlas container, the local store, the API on :8080 and the Vite server,
+      and the search endpoints return the seven sample resources.
+- [ ] From search, each sample resource opens a landing page: the collection (`hasPart` table, no file explorer),
+      streamflow version 1 (replaced-by alert) and version 2 (previous-version alert), snowpack (no files), the
+      groundwater file with special characters in its name, and a resource with a bounding box (extent labelled
+      north, east, south, west).
+- [ ] `make local-storage` can be run again, and the buckets still hold exactly the seed resources.
+- [ ] `make up` brings up the same stack in containers (run `make local-atlas` and `make local-storage` first for
+      the index and data).

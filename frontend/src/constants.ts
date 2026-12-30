@@ -16,10 +16,6 @@ export const ENDPOINTS = {
 export const contentTypeLogos: Record<string, string> = {
   CompositeResource: '/img/composite48x48.png',
   CollectionResource: '/img/collection48x48.png',
-  GeographicRasterAggregation: '/img/geographicraster48x48.png',
-  TimeSeriesAggregation: '/img/timeseries48x48.png',
-  GeographicFeatureAggregation: '/img/geographicfeature48x48.png',
-  MultidimensionalAggregation: '/img/multidimensional48x48.png',
 }
 
 export const sharingStatusIcons: Record<string, string> = {
@@ -54,13 +50,4 @@ export const sharingStatusOptions = [
 export const contentTypeLabels: Record<string, string> = {
   CompositeResource: 'Composite Resource',
   CollectionResource: 'Collection',
-  TimeSeriesAggregation: 'Time Series',
-  'CSV Data': 'CSV Data',
-  Document: 'Document',
-  'File Set': 'File Set',
-  'Generic Data': 'Generic Data',
-  GeographicFeatureAggregation: 'Geographic Feature (ESRI Shapefiles)',
-  GeographicRasterAggregation: 'Geographic Raster',
-  MultidimensionalAggregation: 'Multidimensional (NetCDF)',
-  Image: 'Image',
 }

@@ -8,11 +8,17 @@ services:
     env_file:
       - path: .env
         required: false
-    # The local stack always uses the local Atlas container, whatever .env says.
+    # The local stack always uses the local Atlas container and the local store, whatever .env says.
+    # The browser reads the store, so its address is the one on the host.
     environment:
       ATLAS_CONNECTION_URL: mongodb://user:pass@mongodb:27017/?directConnection=true
       ATLAS_DB_NAME: hydrosharebeta
       ATLAS_COLLECTION: discovery
+      STORAGE_ENDPOINT_URL: http://localhost:8333
+      STORAGE_BUCKET_RESOURCE: local-resource
+      STORAGE_BUCKET_PUBLISHED: local-published
+      STORAGE_ACCESS_KEY_ID: local-access-key
+      STORAGE_SECRET_ACCESS_KEY: local-secret-key
     depends_on:
       mongodb:
         condition: service_healthy
@@ -48,7 +54,22 @@ services:
       retries: 10
       start_period: 30s
 
+  # A local S3-compatible store for the resource buckets (SeaweedFS). Only for local development: it
+  # is not deployed. The S3 gateway (8333) is what the browser reads. The filer (8888) is how
+  # `make local-storage` loads the seed resources, so both ports are published on the loopback
+  # address only. The key in docker/storage-local/s3.json is a throwaway local credential.
+  storage:
+    image: chrislusf/seaweedfs:4.59
+    command: server -s3 -filer -s3.config=/etc/seaweedfs/s3.json -dir=/data
+    ports:
+      - "127.0.0.1:8333:8333"
+      - "127.0.0.1:8888:8888"
+    volumes:
+      - storage_data:/data
+      - ./docker/storage-local/s3.json:/etc/seaweedfs/s3.json:ro
+
 volumes:
   mongodb_data:
   mongodb_config:
   mongodb_mongot:
+  storage_data:

@@ -732,4 +732,21 @@ entry gives the date, the issue, what changed and why.
   access list already allows `0.0.0.0/0`, so no allowlist change is made. Access relies on TLS and a read-only
   user limited to the beta `discovery` collection. Follow-up: a static egress IP, or Private Service Connect
   (needs an M10 or higher tier), if the list is restricted.
+- 2026-12-22, #6580: the browser reads the buckets with authenticated requests signed with the public HMAC key.
+  The SDK in the browser signs a `GetObject` or `ListObjectsV2` request into a URL (the signature is in the query
+  string), and the browser fetches it with a plain GET. This
+  needs no preflight, so the buckets' existing CORS rule is enough and nothing changes in `platform-recipes`
+  (confirmed by a spike on the dev buckets). The IAM condition that limits the key to the metadata file uses
+  `startsWith` and `endsWith`, because conditions on `resource.name` have no `contains` or `matches`. A user file
+  with the same trailing path would also be readable, which is accepted for the POC. Presigned URLs issued by the service stay a follow-up (see Shortcuts to replace).
+- 2026-12-30, #6580: the local stack now includes an S3-compatible store (SeaweedFS), so `make local-dev` needs
+  nothing from beta. It is local only and is not deployed. The sample resources in `docker/seed/resources` are
+  folders laid out as the buckets are, and their `dataset_metadata.json` files are the source of both the Atlas
+  seed documents and the bucket objects. A resource goes in the published bucket when its status is `Published`,
+  and otherwise in the resource bucket. The IAM rule that limits the key is not reproduced locally.
+- 2026-12-30, #6580: the landing page reads the resource type from `content_types`, not `additionalType`, and
+  recognises a collection by `CollectionResource` in `content_types`. In the metadata files checked,
+  `additionalType` is null (the schema allows it to hold only an aggregation type), while `content_types` holds the
+  resource type. The collection tables list citations only (the entry's `description`, linked when the resource id
+  can be read from the address), because owners and status are not in the file.
 

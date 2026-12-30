@@ -51,11 +51,12 @@ describe('views', () => {
     vi.unstubAllGlobals()
   })
 
-  it('renders the resource id on the resource placeholder', async () => {
+  it('renders the resource page inside the app, with a message when storage is not configured', async () => {
     const { wrapper } = await mountAt('/resource/abc123')
-    expect(wrapper.find('h1').text()).toBe('Resource')
-    expect(wrapper.find('code').text()).toBe('abc123')
+    await flushPromises()
     expect(wrapper.find('header').text()).toContain('Test App')
+    expect(wrapper.find('main').text()).toContain("We couldn't load this resource.")
+    expect(wrapper.find('main').text()).toContain('Storage is not configured')
   })
 })
 

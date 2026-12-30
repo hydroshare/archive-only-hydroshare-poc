@@ -3,34 +3,29 @@
 Run it with `make local-atlas-seed` (or `make local-atlas`, which also starts the container and
 creates the search index). It only writes to a local database: it refuses any other host.
 
-The documents in docker/atlas-local/seed have the shape of the discovery collection's documents
-(the dataset_metadata.json contents plus _s3_filepath and first_creator). Like the HydroShare
-indexer, this script parses the date strings to datetimes and replaces the document that has the
-same _s3_filepath, so it can be run again. It also removes any other document, so the collection
-always matches the seed documents.
+The documents are made from the metadata files in docker/seed/resources, the way the HydroShare
+indexer makes them (see seed_resources.atlas_document), and the same folders are loaded into the
+local store by seed-local-storage.py. The script replaces the document that has the same
+_s3_filepath, so it can be run again. It also removes any other document, so the collection always
+matches the seed resources.
 """
 
 import argparse
-import json
 import sys
 import time
-from datetime import datetime
-from pathlib import Path
 from typing import Any
 
 from pymongo import MongoClient
 from pymongo.collection import Collection
 from pymongo.uri_parser import parse_uri
 
+from seed_resources import atlas_document, load_resources
+
 DEFAULT_URL = "mongodb://user:pass@localhost:27018/?directConnection=true"
 DEFAULT_DB = "hydrosharebeta"
 DEFAULT_COLLECTION = "discovery"
 INDEX_NAME = "fuzzy_search"
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "mongodb"}
-SEED_DIR = Path(__file__).resolve().parent.parent / "docker" / "atlas-local" / "seed"
-
-# Keys whose string values the HydroShare indexer converts to datetimes.
-DATETIME_KEYS = {"datePublished", "dateCreated", "dateModified", "startDate", "endDate"}
 
 
 def assert_local(url: str) -> None:
@@ -46,23 +41,8 @@ def assert_local(url: str) -> None:
         )
 
 
-def parse_datetimes(value: Any) -> Any:
-    """Convert the date strings under DATETIME_KEYS to datetimes, at any depth."""
-    if isinstance(value, list):
-        return [parse_datetimes(item) for item in value]
-    if isinstance(value, dict):
-        return {
-            key: datetime.fromisoformat(item)
-            if key in DATETIME_KEYS and isinstance(item, str)
-            else parse_datetimes(item)
-            for key, item in value.items()
-        }
-    return value
-
-
-def load_seed_documents(directory: Path = SEED_DIR) -> list[dict[str, Any]]:
-    documents = [json.loads(path.read_text()) for path in sorted(directory.glob("*.json"))]
-    return [parse_datetimes(document) for document in documents]
+def load_seed_documents() -> list[dict[str, Any]]:
+    return [atlas_document(resource) for resource in load_resources()]
 
 
 def wait_for_index(collection: Collection[dict[str, Any]], timeout_seconds: int = 120) -> None:
